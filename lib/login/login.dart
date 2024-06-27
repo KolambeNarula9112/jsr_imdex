@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:jsr/dashboard/dashboardpage.dart';
 import 'package:jsr/style/styles.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
@@ -144,20 +145,26 @@ class _LoginPageState extends State<LoginPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  height: 13.w,
-                  width: 75.w,
-                  decoration: const BoxDecoration(
-                    color: Color(0xffE03550),
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(10),
+                GestureDetector(
+               onTap: () {
+                   Navigator.push(context, MaterialPageRoute(builder: (context)=> DashboardPage()));
+               },
+                 
+                  child: Container(
+                    height: 13.w,
+                    width: 75.w,
+                    decoration: const BoxDecoration(
+                      color: Color(0xffE03550),
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(10),
+                      ),
                     ),
-                  ),
-                  child: Center(
-                    child: Text(
-                      "Login",
-                      style: appTheme.textTheme.labelLarge!.copyWith(
-                        color: Colors.white,
+                    child: Center(
+                      child: Text(
+                        "Login",
+                        style: appTheme.textTheme.labelLarge!.copyWith(
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
