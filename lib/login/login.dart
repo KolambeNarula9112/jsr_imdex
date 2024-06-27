@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:jsr/style/styles.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
+import '../forget/forget.dart';
+
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -112,18 +114,25 @@ class _LoginPageState extends State<LoginPage> {
                     )),
               ],
             ),
-
             Padding(
               padding: EdgeInsets.only(top: 1.h, right: 6.h),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Container(
-                    width: 29.w,
-                    height: 2.h,
-                    child: Text(
-                      "Forgot Password?",
-                      style: appTheme.textTheme.titleSmall,
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => const ForgetPage()));
+                    },
+                    child: Container(
+                      width: 29.w,
+                      height: 2.h,
+                      child: Text(
+                        "Forgot Password?",
+                        style: appTheme.textTheme.titleSmall,
+                      ),
                     ),
                   )
                 ],
@@ -155,25 +164,6 @@ class _LoginPageState extends State<LoginPage> {
                 )
               ],
             ),
-            // Row(
-            //   mainAxisAlignment: MainAxisAlignment.center,
-            //   children: [
-            //     Container(
-            //         height: 15.w,
-            //         width: 75.w,
-            //         child: TextFormField(
-            //           decoration: const InputDecoration(
-            //             prefixIcon: Icon(Icons.lock_outline),
-            //             hintText: "Enter Your Password",
-            //             border: OutlineInputBorder(
-            //               borderRadius: BorderRadius.all(
-            //                 Radius.circular(10),
-            //               ),
-            //             ),
-            //           ),
-            //         )),
-            //   ],
-            // ),
           ],
         ),
       ),
