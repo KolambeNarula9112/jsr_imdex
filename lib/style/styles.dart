@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 final ThemeData appTheme = ThemeData(
   backgroundColor: Colors.white,
   cardColor: const Color(0xffF8FAFA),
+  scaffoldBackgroundColor: const Color(0xffE03550),
+  dividerColor: const Color(0xff181818),
+  primaryColor: const Color(0xff181818),
+  errorColor: const Color(0xffE03550),
+  hoverColor: const Color(0xff35E084),
 
   ///
   fontFamily: "Roboto",
@@ -19,15 +24,27 @@ final ThemeData appTheme = ThemeData(
       fontSize: 20,
       fontWeight: FontWeight.w500,
     ),
-    titleSmall: const TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w400,
-      color: Color(0xff181818),
+    labelMedium: const TextStyle(
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
     ),
     labelSmall: TextStyle(
       fontSize: 14,
       fontWeight: FontWeight.w400,
       color: const Color(0xff080E12).withOpacity(0.5),
+    ),
+    bodyMedium: const TextStyle(
+      fontSize: 18,
+      fontWeight: FontWeight.w700,
+    ),
+    bodySmall: const TextStyle(
+      fontSize: 18,
+      fontWeight: FontWeight.w400,
+    ),
+    titleSmall: const TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+      color: Color(0xff181818),
     ),
   ),
 );

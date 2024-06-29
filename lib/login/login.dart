@@ -3,6 +3,7 @@ import 'package:jsr/dashboard/dashboardpage.dart';
 import 'package:jsr/style/styles.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
+import '../approve-reject/approve_rejectpage.dart';
 import '../forget/forget.dart';
 
 class LoginPage extends StatefulWidget {
@@ -147,7 +148,8 @@ class _LoginPageState extends State<LoginPage> {
               children: [
                 GestureDetector(
                onTap: () {
-                   Navigator.push(context, MaterialPageRoute(builder: (context)=> DashboardPage()));
+                  //  Navigator.push(context, MaterialPageRoute(builder: (context)=> DashboardPage()));
+                     Navigator.push(context, MaterialPageRoute(builder: (context)=> const ApproveRejectPage()));
                },
                  
                   child: Container(
