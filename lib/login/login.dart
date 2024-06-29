@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:jsr/approve-reject/printpage.dart';
 import 'package:jsr/dashboard/dashboardpage.dart';
 import 'package:jsr/style/styles.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -150,7 +151,7 @@ class _LoginPageState extends State<LoginPage> {
                 GestureDetector(
                onTap: () {
                   //  Navigator.push(context, MaterialPageRoute(builder: (context)=> DashboardPage()));
-                     Navigator.push(context, MaterialPageRoute(builder: (context)=> const ApproveRejectPage()));
+                     Navigator.push(context, MaterialPageRoute(builder: (context)=> const PrintPage()));
                },
                  
                   child: Container(

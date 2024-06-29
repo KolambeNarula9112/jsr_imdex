@@ -8,7 +8,9 @@ final ThemeData appTheme = ThemeData(
   primaryColor: const Color(0xff181818),
   errorColor: const Color(0xffE03550),
   hoverColor: const Color(0xff35E084),
-secondaryHeaderColor: const Color(0xff080E1233),
+  secondaryHeaderColor: const Color(0xff080E1233),
+  selectedRowColor: const Color(0xff1370FD),
+
   ///
   fontFamily: "Roboto",
 
@@ -46,11 +48,11 @@ secondaryHeaderColor: const Color(0xff080E1233),
       fontWeight: FontWeight.w400,
       color: Color(0xff181818),
     ),
-    titleMedium:  const TextStyle(
+    titleMedium: const TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w400,
-      
     ),
+    
   ),
 );
 

@@ -126,7 +126,7 @@ class _AddPageState extends State<AddPage> {
                                                 ? "Orange"
                                                 : index == 2
                                                     ? "12"
-                                                    : "In Beading/In Stitching",
+                                                    : "Beading Received ",
                                         style: appTheme.textTheme.bodySmall!
                                             .copyWith(
                                                 color: appTheme.primaryColor),
