@@ -3,6 +3,7 @@ import 'package:jsr/dashboard/dashboardpage.dart';
 import 'package:jsr/style/styles.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
+import '../approve-reject/addpage.dart';
 import '../approve-reject/approve_rejectpage.dart';
 import '../forget/forget.dart';
 
