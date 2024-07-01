@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:jsr/approve-reject/printpage.dart';
-import 'package:jsr/dashboard/dashboardpage.dart';
+import 'package:jsr/model/login_model.dart';
 import 'package:jsr/style/styles.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-
-import '../approve-reject/addpage.dart';
-import '../approve-reject/approve_rejectpage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../apicalls/api_calls.dart';
 import '../forget/forget.dart';
+import '../qrcode/qrcode.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -16,6 +16,9 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  bool _isLoading = false;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -23,10 +26,6 @@ class _LoginPageState extends State<LoginPage> {
         height: 100.h,
         width: 100.w,
         color: appTheme.backgroundColor,
-        // decoration: const BoxDecoration(
-        //   color: Colors.white,
-        // ),
-        // alignment: Alignment.topCenter,
         child: Column(
           children: [
             Padding(
@@ -75,6 +74,7 @@ class _LoginPageState extends State<LoginPage> {
                     height: 15.w,
                     width: 75.w,
                     child: TextFormField(
+                      controller: emailController,
                       decoration: InputDecoration(
                         prefixIcon: const Icon(
                           Icons.mail_outline,
@@ -105,6 +105,7 @@ class _LoginPageState extends State<LoginPage> {
                     height: 15.w,
                     width: 75.w,
                     child: TextFormField(
+                      controller: passwordController,
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.lock_outline),
                         hintText: "Enter Your Password",
@@ -149,11 +150,33 @@ class _LoginPageState extends State<LoginPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 GestureDetector(
-               onTap: () {
-                  //  Navigator.push(context, MaterialPageRoute(builder: (context)=> DashboardPage()));
-                     Navigator.push(context, MaterialPageRoute(builder: (context)=> const PrintPage()));
-               },
-                 
+                  onTap: () async {
+                    setState(() {
+                      _isLoading = true;
+                    });
+                    final email = emailController.text;
+                    final password = passwordController.text;
+                    final loginResponse = await loginUser(email, password);
+                    setState(() {
+                      _isLoading = false;
+                    });
+                    if (loginResponse != null) {
+                      if (loginResponse.status == "success") {
+                        // Handle successful login, e.g., navigate to another page
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => const QrCode()));
+                        print('Login successful');
+                      } else {
+                        // Show error message
+                        print('Login failed');
+                      }
+                    } else {
+                      // Show error message
+                      print('Login failed');
+                    }
+                  },
                   child: Container(
                     height: 13.w,
                     width: 75.w,
@@ -179,5 +202,32 @@ class _LoginPageState extends State<LoginPage> {
         ),
       ),
     );
+  }
+
+  Future<void> storedToken(String token) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('authToken', token);
+  }
+
+  Future<LoginResponse?> loginUser(String email, String password) async {
+    final api = APICalls()
+      ..path = 'api/auth/login'
+      ..body = {
+        "email": email,
+        "password": password,
+      };
+
+    final response = await api.postData();
+
+    if (response != null) {
+      debugPrint('Login response: $response');
+      final loginResponse = LoginResponse.fromJson(response);
+      // debugPrint('Parsed response: ${loginResponse.toJson()}');
+      if(loginResponse.status=="success"){
+        await storedToken(loginResponse.accessToken);
+      }
+      return loginResponse;
+    }
+    return null;
   }
 }

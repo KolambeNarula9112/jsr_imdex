@@ -1,28 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:jsr/login/login.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'qrcode/qrcode.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  final token = prefs.getString("authToken");
+  runApp( MyApp(initialToken: token));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final String? initialToken;
+  const MyApp({Key? key, this.initialToken}) : super(key: key);
 
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return ResponsiveSizer(
-      builder: (context, orientation, screenType) {
-        return MaterialApp(
+    return ResponsiveSizer(builder: (context, orientation, screenType) {
+      return MaterialApp(
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
             useMaterial3: true,
           ),
-          home: const LoginPage(),
-        );
-      }
-    );
+          home: initialToken != null ? const QrCode() : const LoginPage());
+    });
   }
 }
 
@@ -46,9 +49,7 @@ class _SplashScreenState extends State<SplashScreen> {
       child: SizedBox(
         height: 75.w,
         width: 75.w,
-        child: Image.asset(
-          'assets/images/splash.png'
-        ),
+        child: Image.asset('assets/images/splash.png'),
       ),
     );
   }
