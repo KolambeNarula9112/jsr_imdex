@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:jsr/approve-reject/printpage.dart';
 import 'package:jsr/model/login_model.dart';
+import 'package:jsr/style/colors.dart';
 import 'package:jsr/style/styles.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,7 +26,7 @@ class _LoginPageState extends State<LoginPage> {
       body: Container(
         height: 100.h,
         width: 100.w,
-        color: appTheme.backgroundColor,
+        color: AppColors.background,
         child: Column(
           children: [
             Padding(
@@ -70,7 +71,7 @@ class _LoginPageState extends State<LoginPage> {
               children: [
                 Container(
                     // color: Colors.blue,
-                    color: appTheme.cardColor,
+                    color: AppColors.field,//appTheme.cardColor,
                     height: 15.w,
                     width: 75.w,
                     child: TextFormField(
@@ -84,7 +85,7 @@ class _LoginPageState extends State<LoginPage> {
                         border: const OutlineInputBorder(
                           borderSide: BorderSide(
                             width: 20,
-                            color: Color(0xff080E121A),
+                            color: AppColors.text,//Color(0xff080E121A),
                           ),
                           borderRadius: BorderRadius.all(
                             Radius.circular(10),
@@ -101,7 +102,7 @@ class _LoginPageState extends State<LoginPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                    color: appTheme.cardColor,
+                    color: AppColors.field,//appTheme.cardColor,
                     height: 15.w,
                     width: 75.w,
                     child: TextFormField(
@@ -181,7 +182,7 @@ class _LoginPageState extends State<LoginPage> {
                     height: 13.w,
                     width: 75.w,
                     decoration: const BoxDecoration(
-                      color: Color(0xffE03550),
+                      color: AppColors.redbutton,//Color(0xffE03550),
                       borderRadius: BorderRadius.all(
                         Radius.circular(10),
                       ),
@@ -190,7 +191,7 @@ class _LoginPageState extends State<LoginPage> {
                       child: Text(
                         "Login",
                         style: appTheme.textTheme.labelLarge!.copyWith(
-                          color: Colors.white,
+                          color: AppColors.background,//Colors.white,
                         ),
                       ),
                     ),

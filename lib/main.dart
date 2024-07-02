@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:jsr/login/login.dart';
+import 'package:jsr/style/colors.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'qrcode/qrcode.dart';
@@ -43,7 +44,7 @@ class _SplashScreenState extends State<SplashScreen> {
       height: 100.h,
       width: 100.w,
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: AppColors.background,//Colors.white,
       ),
       alignment: Alignment.center,
       child: SizedBox(

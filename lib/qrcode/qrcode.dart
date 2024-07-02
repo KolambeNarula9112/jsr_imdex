@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:jsr/qrcode/scandetail.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
 
 class QrCode extends StatefulWidget {
@@ -13,7 +14,7 @@ class QrCode extends StatefulWidget {
 }
 
 class _QrCodeState extends State<QrCode> {
-   Barcode? result;
+  Barcode? result;
   QRViewController? controller;
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
   bool pushed = false;
@@ -89,17 +90,17 @@ class _QrCodeState extends State<QrCode> {
         result = scanData;
       });
       if (result?.code != null) {
-         controller.stopCamera();
-          print('inside _onQRViewCreated123456 ${result?.code}');
+        controller.stopCamera();
+        print('inside _onQRViewCreated123456 ${result?.code}');
         print('Scanned QR Code: ${result!.code}');
         pushed = true;
-        // Navigator.push(
-        //     context,
-        //     MaterialPageRoute(
-        //         builder: (context) => ScanDetailsScreen(
-        //             qrcodeID: result!.code!.substring(29)))).then((value) {
-        //   pushed = false;
-        // });
+        Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) => ScanDetailsScreen(
+                    qrcodeID: result!.code!.substring(29)))).then((value) {
+          pushed = false;
+        });
       }
     });
   }

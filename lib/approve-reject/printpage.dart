@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:jsr/style/colors.dart';
 import 'package:jsr/style/styles.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
@@ -25,9 +26,10 @@ class _PrintPageState extends State<PrintPage> {
             Container(
               width: 100.w,
               height: 35.h,
-              color: appTheme.scaffoldBackgroundColor.withOpacity(
-                0.1,
-              ),
+              color: AppColors.redbutton.withOpacity(0.1),
+              // color: appTheme.scaffoldBackgroundColor.withOpacity(
+              //   0.1,
+              // ),
               child: Column(
                 children: [
                   Row(
@@ -44,7 +46,7 @@ class _PrintPageState extends State<PrintPage> {
                               TextSpan(
                                 text: "PO56814",
                                 style: appTheme.textTheme.bodyMedium!.copyWith(
-                                  color: appTheme.scaffoldBackgroundColor,
+                                  color: AppColors.redbutton//appTheme.scaffoldBackgroundColor,
                                 ),
                               ),
                             ],
@@ -54,7 +56,7 @@ class _PrintPageState extends State<PrintPage> {
                     ],
                   ),
                   Divider(
-                    color: appTheme.dividerColor.withOpacity(0.3),
+                    color: AppColors.divider.withOpacity(0.3),//appTheme.dividerColor.withOpacity(0.3),
                     height: 3.h,
                   ),
                   ListView.builder(
@@ -126,7 +128,7 @@ class _PrintPageState extends State<PrintPage> {
                                                     : "Final Repair",
                                         style: appTheme.textTheme.bodySmall!
                                             .copyWith(
-                                                color: appTheme.primaryColor),
+                                                color:AppColors.divider),
                                       ),
                                     ],
                                   ),
@@ -152,9 +154,9 @@ class _PrintPageState extends State<PrintPage> {
                   height: 7.h,
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: appTheme.selectedRowColor,
+                      color: AppColors.print//appTheme.selectedRowColor,
                     ),
-                    color: appTheme.selectedRowColor.withOpacity(0.2),
+                    color: AppColors.print.withOpacity(0.2),
                     borderRadius: const BorderRadius.all(
                       Radius.circular(5),
                     ),
@@ -172,7 +174,7 @@ class _PrintPageState extends State<PrintPage> {
                       Text(
                         "Print Label",
                         style: appTheme.textTheme.bodySmall!.copyWith(
-                          color: appTheme.selectedRowColor,
+                          color: AppColors.print,
                         ),
                       ),
                     ],

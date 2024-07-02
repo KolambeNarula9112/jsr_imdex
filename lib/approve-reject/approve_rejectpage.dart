@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:jsr/style/colors.dart';
 import 'package:jsr/style/styles.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
@@ -25,9 +26,9 @@ class _ApproveRejectPageState extends State<ApproveRejectPage> {
             Container(
               width: 100.w,
               height: 35.h,
-              color: appTheme.scaffoldBackgroundColor.withOpacity(
-                0.1,
-              ),
+              color: AppColors.redbutton.withOpacity(0.1),//appTheme.scaffoldBackgroundColor.withOpacity(
+              //   0.1,
+              // ),
               child: Column(
                 children: [
                   Row(
@@ -44,7 +45,7 @@ class _ApproveRejectPageState extends State<ApproveRejectPage> {
                               TextSpan(
                                 text: "PO56814",
                                 style: appTheme.textTheme.bodyMedium!.copyWith(
-                                  color: appTheme.scaffoldBackgroundColor,
+                                  color: AppColors.redbutton,//appTheme.scaffoldBackgroundColor,
                                 ),
                               ),
                             ],
@@ -54,7 +55,7 @@ class _ApproveRejectPageState extends State<ApproveRejectPage> {
                     ],
                   ),
                   Divider(
-                    color: appTheme.dividerColor.withOpacity(0.3),
+                    color: AppColors.divider.withOpacity(0.3),//appTheme.dividerColor.withOpacity(0.3),
                     height: 3.h,
                   ),
                   ListView.builder(
@@ -126,7 +127,7 @@ class _ApproveRejectPageState extends State<ApproveRejectPage> {
                                                     : "In Beading/In Stitching",
                                         style: appTheme.textTheme.bodySmall!
                                             .copyWith(
-                                                color: appTheme.primaryColor),
+                                                color:AppColors.divider),
                                       ),
                                     ],
                                   ),
@@ -154,9 +155,7 @@ class _ApproveRejectPageState extends State<ApproveRejectPage> {
                   ),
                   hintText: "Write Your Comment ",
                   hintStyle: appTheme.textTheme.labelSmall!.copyWith(
-                    color: const Color(
-                      0xff000000,
-                    ),
+                    color: AppColors.blacktext
                   ),
                 ),
               ),
@@ -167,9 +166,9 @@ class _ApproveRejectPageState extends State<ApproveRejectPage> {
             Container(
               width: 85.w,
               height: 7.h,
-              decoration: BoxDecoration(
-                color: appTheme.hoverColor,
-                borderRadius: const BorderRadius.all(
+              decoration: const BoxDecoration(
+                color: AppColors.approved,//appTheme.hoverColor,
+                borderRadius:  BorderRadius.all(
                   Radius.circular(5),
                 ),
               ),
@@ -177,7 +176,7 @@ class _ApproveRejectPageState extends State<ApproveRejectPage> {
                 child: Text(
                   "Approved",
                   style: appTheme.textTheme.labelMedium!
-                      .copyWith(color: appTheme.backgroundColor),
+                      .copyWith(color:AppColors.background),
                 ),
               ),
             ),
@@ -189,7 +188,7 @@ class _ApproveRejectPageState extends State<ApproveRejectPage> {
               height: 7.h,
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: appTheme.errorColor,
+                  color: AppColors.redbutton,//appTheme.errorColor,
                   width: 2.0,
                 ),
                 borderRadius: BorderRadius.circular(8.0),
@@ -198,7 +197,7 @@ class _ApproveRejectPageState extends State<ApproveRejectPage> {
                 child: Text(
                   "Reject",
                   style: appTheme.textTheme.labelMedium!.copyWith(
-                    color: appTheme.errorColor,
+                    color: AppColors.redbutton,
                   ),
                 ),
               ),

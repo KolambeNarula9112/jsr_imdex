@@ -1,16 +1,6 @@
 import 'package:flutter/material.dart';
 
 final ThemeData appTheme = ThemeData(
-  backgroundColor: Colors.white,
-  cardColor: const Color(0xffF8FAFA),
-  scaffoldBackgroundColor: const Color(0xffE03550),
-  dividerColor: const Color(0xff181818),
-  primaryColor: const Color(0xff181818),
-  errorColor: const Color(0xffE03550),
-  hoverColor: const Color(0xff35E084),
-  secondaryHeaderColor: const Color(0xff080E1233),
-  selectedRowColor: const Color(0xff1370FD),
-
   ///
   fontFamily: "Roboto",
 
@@ -52,7 +42,6 @@ final ThemeData appTheme = ThemeData(
       fontSize: 16,
       fontWeight: FontWeight.w400,
     ),
-    
   ),
 );
 

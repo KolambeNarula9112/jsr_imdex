@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:jsr/style/colors.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../style/styles.dart';
@@ -17,7 +18,7 @@ class _ForgetPageState extends State<ForgetPage> {
       body: Container(
         height: 100.h,
         width: 100.w,
-        color: appTheme.backgroundColor,
+        color: AppColors.background,//appTheme.backgroundColor,
         // decoration: const BoxDecoration(
         //   color: Colors.white,
         // ),
@@ -76,7 +77,7 @@ class _ForgetPageState extends State<ForgetPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                    color: appTheme.cardColor,
+                    color: AppColors.field,//appTheme.cardColor,
                     height: 15.w,
                     width: 75.w,
                     child: TextFormField(
@@ -109,7 +110,7 @@ class _ForgetPageState extends State<ForgetPage> {
                   height: 13.w,
                   width: 75.w,
                   decoration: const BoxDecoration(
-                    color: Color(0xffE03550),
+                    color: AppColors.redbutton,//Color(0xffE03550),
                     borderRadius: BorderRadius.all(
                       Radius.circular(10),
                     ),
@@ -118,7 +119,7 @@ class _ForgetPageState extends State<ForgetPage> {
                     child: Text(
                       "Reset Password",
                       style: appTheme.textTheme.labelLarge!.copyWith(
-                        color: Colors.white,
+                        color: AppColors.background,//Colors.white,
                       ),
                     ),
                   ),

@@ -1,6 +1,7 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:jsr/style/colors.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../style/styles.dart';
@@ -28,9 +29,10 @@ class _AddPageState extends State<AddPage> {
             Container(
               width: 100.w,
               height: 35.h,
-              color: appTheme.scaffoldBackgroundColor.withOpacity(
-                0.1,
-              ),
+              color: AppColors.redbutton.withOpacity(0.1),
+              // color: appTheme.scaffoldBackgroundColor.withOpacity(
+              //   0.1,
+              // ),
               child: Column(
                 children: [
                   Row(
@@ -47,7 +49,7 @@ class _AddPageState extends State<AddPage> {
                               TextSpan(
                                 text: "PO56814",
                                 style: appTheme.textTheme.bodyMedium!.copyWith(
-                                  color: appTheme.scaffoldBackgroundColor,
+                                  color: AppColors.redbutton,//appTheme.scaffoldBackgroundColor,
                                 ),
                               ),
                             ],
@@ -57,7 +59,7 @@ class _AddPageState extends State<AddPage> {
                     ],
                   ),
                   Divider(
-                    color: appTheme.dividerColor.withOpacity(0.3),
+                    color: AppColors.divider.withOpacity(0.3),//appTheme.dividerColor.withOpacity(0.3),
                     height: 3.h,
                   ),
                   ListView.builder(
@@ -129,7 +131,7 @@ class _AddPageState extends State<AddPage> {
                                                     : "Beading Received ",
                                         style: appTheme.textTheme.bodySmall!
                                             .copyWith(
-                                                color: appTheme.primaryColor),
+                                                color: AppColors.divider),
                                       ),
                                     ],
                                   ),
@@ -154,7 +156,7 @@ class _AddPageState extends State<AddPage> {
                   width: 90.w,
                   height: 5.h,
                   // color: Colors.red,
-                  color: appTheme.primaryColor.withOpacity(0.1),
+                  color: AppColors.divider.withOpacity(0.1),//appTheme.primaryColor.withOpacity(0.1),
                   child: DropdownButtonFormField2<String>(
                     value: selectedValue,
                     onChanged: (String? newValue) {
@@ -172,7 +174,7 @@ class _AddPageState extends State<AddPage> {
                     decoration: InputDecoration(
                       hintText: "Select Stitches",
                       hintStyle: appTheme.textTheme.titleMedium!
-                          .copyWith(color: appTheme.primaryColor),
+                          .copyWith(color: AppColors.divider),
                       disabledBorder: InputBorder.none,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(5.0),
@@ -196,7 +198,7 @@ class _AddPageState extends State<AddPage> {
                   width: 85.w,
                   height: 7.h,
                   decoration: BoxDecoration(
-                    color: appTheme.errorColor,
+                    color: AppColors.redbutton,//appTheme.errorColor,
                     borderRadius: const BorderRadius.all(
                       Radius.circular(5),
                     ),
@@ -205,7 +207,7 @@ class _AddPageState extends State<AddPage> {
                     child: Text(
                       "Add",
                       style: appTheme.textTheme.labelMedium!.copyWith(
-                        color: appTheme.backgroundColor,
+                        color: AppColors.background,
                       ),
                     ),
                   ),
