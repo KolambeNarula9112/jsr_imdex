@@ -8,7 +8,7 @@ final ThemeData appTheme = ThemeData(
 //text theme
   textTheme: TextTheme(
     displayLarge: const TextStyle(
-      fontSize: 30,
+      fontSize: 29,
       fontWeight: FontWeight.w600,
       color: Color(0xff181818),
     ),
