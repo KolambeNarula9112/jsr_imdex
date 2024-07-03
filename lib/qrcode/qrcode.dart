@@ -3,8 +3,10 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:jsr/login/login.dart';
 import 'package:jsr/qrcode/scandetail.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../approve-reject/approve_rejectpage.dart';
 
@@ -31,7 +33,18 @@ class _QrCodeState extends State<QrCode> {
     }
     controller!.resumeCamera();
   }
-
+Future<void> clearToken() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.remove('authToken');
+  print("Token cleared");
+}
+ void _logout() async {
+    await clearToken();
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const LoginPage()),
+    );
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -51,6 +64,11 @@ class _QrCodeState extends State<QrCode> {
                         ? Text(
                             'Barcode Type: ${describeEnum(result!.format)} Data: ${result!.code}')
                         : const Text('Scan a code'),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: ElevatedButton(
+                        onPressed: _logout , child: Text("Logout ")),
                   ),
                 ],
               ),
