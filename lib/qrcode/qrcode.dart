@@ -33,18 +33,21 @@ class _QrCodeState extends State<QrCode> {
     }
     controller!.resumeCamera();
   }
-Future<void> clearToken() async {
-  final prefs = await SharedPreferences.getInstance();
-  await prefs.remove('authToken');
-  print("Token cleared");
-}
- void _logout() async {
+
+  Future<void> clearToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('authToken');
+    print("Token cleared");
+  }
+
+  void _logout() async {
     await clearToken();
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => const LoginPage()),
     );
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -68,7 +71,11 @@ Future<void> clearToken() async {
                   Padding(
                     padding: const EdgeInsets.all(20),
                     child: ElevatedButton(
-                        onPressed: _logout , child: Text("Logout ")),
+                      onPressed: _logout,
+                      child: const Text(
+                        "Logout ",
+                      ),
+                    ),
                   ),
                 ],
               ),
