@@ -3,13 +3,15 @@ import 'package:jsr/login/login.dart';
 import 'package:jsr/style/colors.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'constants/constants.dart';
 import 'qrcode/qrcode.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  final token = prefs.getString("authToken");
-  runApp( MyApp(initialToken: token));
+  Constants.tokenVal = prefs.getString("authToken") ?? "";
+  print("Tokennnnn:${Constants.tokenVal}");
+  runApp( MyApp(initialToken: Constants.tokenVal));
 }
 
 class MyApp extends StatelessWidget {
@@ -22,6 +24,7 @@ class MyApp extends StatelessWidget {
     return ResponsiveSizer(builder: (context, orientation, screenType) {
       return MaterialApp(
           theme: ThemeData(
+            
             colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
             useMaterial3: true,
           ),

@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:jsr/qrcode/scandetail.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
 
+import '../approve-reject/approve_rejectpage.dart';
+
 class QrCode extends StatefulWidget {
   const QrCode({super.key});
 
@@ -97,8 +99,8 @@ class _QrCodeState extends State<QrCode> {
         Navigator.push(
             context,
             MaterialPageRoute(
-                builder: (context) => ScanDetailsScreen(
-                    qrcodeID: result!.code!.substring(29)))).then((value) {
+                builder: (context) => ApproveRejectPage(
+                    qrcodeID: result!.code!.split('/').last))).then((value) {
           pushed = false;
         });
       }

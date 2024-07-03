@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:jsr/apicalls/api_url.dart';
 import 'package:jsr/approve-reject/printpage.dart';
 import 'package:jsr/model/login_model.dart';
 import 'package:jsr/style/colors.dart';
@@ -225,18 +226,18 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Future<void> storedToken(String token) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('authToken', token);
-  }
-
+Future<void> storedToken(String token) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString('authToken', token);
+  print("Stored token: $token");
+}
   Future<LoginResponse?> loginUser(String email, String password) async {
-    final api = APICalls()
-      ..path = 'api/auth/login'
-      ..body = {
-        "email": email,
-        "password": password,
-      };
+    final api = APICalls(path:'$loginURL', body: { 
+      "email": email,
+      "password": password,
+
+    });
+      
 
     final response = await api.postData();
 
