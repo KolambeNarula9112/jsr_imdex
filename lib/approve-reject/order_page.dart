@@ -12,15 +12,15 @@ import 'package:jsr/style/colors.dart';
 import 'package:jsr/style/styles.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
-class ApproveRejectPage extends StatefulWidget {
-  const ApproveRejectPage({Key? key, required this.qrcodeID}) : super(key: key);
+class OrderPage extends StatefulWidget {
+  const OrderPage({Key? key, required this.qrcodeID}) : super(key: key);
   final String qrcodeID;
 
   @override
-  State<ApproveRejectPage> createState() => _ApproveRejectPageState();
+  State<OrderPage> createState() => _OrderPageState();
 }
 
-class _ApproveRejectPageState extends State<ApproveRejectPage> {
+class _OrderPageState extends State<OrderPage> {
   ScannerModel? scanneresult;
   bool dataFetched = false;
   String? selectedValue;
