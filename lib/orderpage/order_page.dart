@@ -46,29 +46,62 @@ class _OrderPageState extends State<OrderPage> {
     });
   }
 
-Future<ScannerModel?> updateDetail(String currentstatus) async {
-  final updatedStatus = currentstatus == 'beading' ? 'beading received' : currentstatus;
-  final api = APICalls(
-    path: '$updateURL/${widget.qrcodeID}',
-    body: {"currentstatus": updatedStatus},
-  );
-  final response = await api.patchData();
+  Future<ScannerModel?> updateDetail(String currentstatus) async {
+    String updatedStatus;
+    switch (currentstatus) {
+      case 'instore':
+        updatedStatus = 'beading';
+        break;
+      case 'beading':
+        updatedStatus = 'beading received';
+        break;
+      case 'beading received':
+        updatedStatus = 'stitching';
+        break;
+      case 'stitching':
+        updatedStatus = 'stitching received';
+        break;
+      case 'stitching received':
+        updatedStatus = 'fit check';
+        break;
+      case 'fit check':
+        updatedStatus = 'final repair';
 
-  if (response != null) {
-    debugPrint("Update response: $response");
-    final scanneresult = ScannerModel.fromJson(json: response);
-    debugPrint("Parsed cart process: $scanneresult");
-    if (scanneresult.buyerPoData!.currentstatus == updatedStatus) {
-      debugPrint("Update successful!");
-      return scanneresult;
+        break;
+      case 'final repair':
+        updatedStatus = 'packing';
+        break;
+      case 'packing':
+        updatedStatus = 'box packing';
+        break;
+      case 'box packing':
+        updatedStatus = 'shipped';
+        break;
+      default:
+        updatedStatus = currentstatus;
     }
-    debugPrint("Update failed: ${scanneresult.status}");
+
+    final api = APICalls(
+      path: '$updateURL/${widget.qrcodeID}',
+      body: {"currentstatus": updatedStatus},
+    );
+    final response = await api.patchData();
+
+    if (response != null) {
+      debugPrint("Update response: $response");
+      final scanneresult = ScannerModel.fromJson(json: response);
+      debugPrint("Parsed cart process: $scanneresult");
+      if (scanneresult.buyerPoData!.currentstatus == updatedStatus) {
+        debugPrint("Update successful!");
+        return scanneresult;
+      }
+      debugPrint("Update failed: ${scanneresult.status}");
+      return null;
+    }
+
+    debugPrint("API call failed or returned null response.");
     return null;
   }
-
-  debugPrint("API call failed or returned null response.");
-  return null;
-}
 
   @override
   Widget build(BuildContext context) {
@@ -218,10 +251,16 @@ Future<ScannerModel?> updateDetail(String currentstatus) async {
                   if (scanneresult?.buyerPoData?.currentstatus?.toLowerCase() !=
                           'shipped' &&
                       scanneresult?.buyerPoData?.currentstatus?.toLowerCase() !=
-                          'instore') ...[
+                          'instore' &&
+                      scanneresult?.buyerPoData?.currentstatus?.toLowerCase() !=
+                          'box packing') ...[
                     if (scanneresult?.buyerPoData?.currentstatus
                             ?.toLowerCase() ==
-                        'packing') ...[
+                        'packing' &&
+                      scanneresult?.buyerPoData?.currentstatus?.toLowerCase() !=
+                          'stitching received' &&
+                      scanneresult?.buyerPoData?.currentstatus?.toLowerCase() !=
+                          'beading received') ...[
                       Container(
                         width: 90.w,
                         height: 8.h,
