@@ -7,8 +7,11 @@ import 'package:jsr/orderpage/order_page.dart';
 import 'package:jsr/login/login.dart';
 import 'package:jsr/qrcode/scandetail.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../style/colors.dart';
+import '../style/styles.dart';
 
 class QrCode extends StatefulWidget {
   const QrCode({super.key});
@@ -68,15 +71,33 @@ class _QrCodeState extends State<QrCode> {
                             'Barcode Type: ${describeEnum(result!.format)} Data: ${result!.code}')
                         : const Text('Scan a code'),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: ElevatedButton(
-                      onPressed: _logout,
-                      child: const Text(
-                        "Logout ",
+                  GestureDetector(
+                    onTap: _logout,
+                    child: Container(
+                      width: 15.w,
+                      height: 2.h,
+                      color: Colors.blueGrey,
+                      child: Center(
+                        child: Text(
+                          "Logout",
+                          style: appTheme.textTheme.titleSmall!.copyWith(
+                            color: AppColors.divider,
+                            fontSize: 10,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                  )
+                  // Padding(
+                  //   padding: const EdgeInsets.all(20),
+                  //   child: ElevatedButton(
+
+                  //     onPressed: _logout,
+                  //     child: const Text(
+                  //       "Logout ",
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
@@ -122,10 +143,11 @@ class _QrCodeState extends State<QrCode> {
         print('Scanned QR Code: ${result!.code}');
         pushed = true;
         Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (context) => OrderPage(
-                    qrcodeID: result!.code!.split('/').last))).then((value) {
+                context,
+                MaterialPageRoute(
+                    builder: (context) =>
+                        OrderPage(qrcodeID: result!.code!.split('/').last)))
+            .then((value) {
           pushed = false;
         });
       }

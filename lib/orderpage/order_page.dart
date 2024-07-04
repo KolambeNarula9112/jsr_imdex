@@ -248,85 +248,213 @@ class _OrderPageState extends State<OrderPage> {
                     ),
                   ),
                   SizedBox(height: 5.h),
-                  if (scanneresult?.buyerPoData?.currentstatus?.toLowerCase() !=
-                          'shipped' &&
+                  if (scanneresult?.buyerPoData?.currentstatus?.toLowerCase() != 'shipped' &&
                       scanneresult?.buyerPoData?.currentstatus?.toLowerCase() !=
                           'instore' &&
                       scanneresult?.buyerPoData?.currentstatus?.toLowerCase() !=
                           'box packing') ...[
                     if (scanneresult?.buyerPoData?.currentstatus
-                            ?.toLowerCase() ==
-                        'packing' &&
-                      scanneresult?.buyerPoData?.currentstatus?.toLowerCase() !=
-                          'stitching received' &&
-                      scanneresult?.buyerPoData?.currentstatus?.toLowerCase() !=
-                          'beading received') ...[
-                      Container(
-                        width: 90.w,
-                        height: 8.h,
-                        color: AppColors.divider.withOpacity(0.2),
-                        child: DropdownButtonFormField2<String>(
-                          value: selectedValue,
-                          onChanged: (String? newValue) {
-                            setState(() {
-                              selectedValue = newValue;
-                            });
-                          },
-                          items: <String>['Option 1', 'Option 2', 'Option 3']
-                              .map<DropdownMenuItem<String>>((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(value),
-                            );
-                          }).toList(),
-                          decoration: InputDecoration(
-                            hintText: "Select Stitches",
-                            hintStyle: appTheme.textTheme.titleMedium!.copyWith(
-                              color: AppColors.divider,
+                                ?.toLowerCase() ==
+                            'packing' &&
+                        scanneresult?.buyerPoData?.currentstatus
+                                ?.toLowerCase() !=
+                            'stitching received' &&
+                        scanneresult?.buyerPoData?.currentstatus
+                                ?.toLowerCase() !=
+                            'beading received') ...[
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 10.w),
+                        child: Column(
+                          children: [
+                            DropdownButtonFormField2<String>(
+                              value: selectedValue,
+                              onChanged: (String? newValue) {
+                                setState(() {
+                                  selectedValue = newValue;
+                                });
+                              },
+                              items: <String>['Option 1', 'Option 2', 'Option 3']
+                                  .map<DropdownMenuItem<String>>((String value) {
+                                return DropdownMenuItem<String>(
+                                  value: value,
+                                  child: Text(value),
+                                );
+                              }).toList(),
+                              decoration: InputDecoration(
+                                hintText: "Select Stitches",
+                                hintStyle:
+                                    appTheme.textTheme.titleMedium!.copyWith(
+                                  color: AppColors.divider,
+                                ),
+                                disabledBorder: InputBorder.none,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(5.0),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16.0,
+                                  vertical: 12.0,
+                                ),
+                              ),
                             ),
-                            disabledBorder: InputBorder.none,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(5.0),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16.0,
-                              vertical: 20.0,
-                            ),
-                          ),
+                            SizedBox(height: 20.h),
+                            GestureDetector(
+                              onTap: () async {
+                                setState(() {
+                                  isLoading = true; // Show loader
+                                });
+                                if (scanneresult != null &&
+                                    scanneresult!.buyerPoData != null) {
+                                  String? currentstatus =
+                                      scanneresult!.buyerPoData!.currentstatus;
+                                  if (currentstatus != null) {
+                                    var response =
+                                        await updateDetail(currentstatus);
+                                    if (response != null) {
+                                      setState(() {
+                                        isLoading = false; // Hide loader
+                                      });
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (context) => const QrCode()),
+                                      );
+                                    } else {
+                                      setState(() {
+                                        isLoading = false; // Hide loader
+                                      });
+                                      print('Update failed');
+                                    }
+                                  } else {
+                                    setState(() {
+                                      isLoading = false; // Hide loader
+                                    });
+                                    print('Current status is null');
+                                  }
+                                } else {
+                                  setState(() {
+                                    isLoading = false; // Hide loader
+                                  });
+                                  print('Cart process or buyer data is null');
+                                }
+                              },
+                              child: Container(
+                                // width: 90.w,
+                                height: 7.h,
+                                color: AppColors.redbutton.withOpacity(0.5),
+                                child: Center(
+                                  child: Text(
+                                    "Add",
+                                    style: appTheme.textTheme.labelMedium!
+                                        .copyWith(color: AppColors.background),
+                                  ),
+                                ),
+                              ),
+                            )
+                          ],
                         ),
                       ),
+                      // Container(
+                      //   width: 90.w,
+                      //   height: 30.h,
+                      //   color: AppColors.divider.withOpacity(0.2),
+
+                      // ),
                       SizedBox(height: 10.h),
                     ] else if (scanneresult?.buyerPoData?.currentstatus
                             ?.toLowerCase() ==
                         'final repair') ...[
-                      Container(
-                        width: 85.w,
-                        height: 7.h,
-                        decoration: BoxDecoration(
-                          border: Border.all(color: AppColors.print),
-                          color: AppColors.print.withOpacity(0.2),
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(5),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              'assets/icons/print.png',
-                              width: 7.w,
-                            ),
-                            SizedBox(
-                              width: 5.w,
-                            ),
-                            Text(
-                              "Print Label",
-                              style: appTheme.textTheme.bodySmall!.copyWith(
-                                color: AppColors.print,
+                      Column(
+                        children: [
+                          Container(
+                            width: 85.w,
+                            height: 7.h,
+                            decoration: BoxDecoration(
+                              border: Border.all(color: AppColors.print),
+                              color: AppColors.print.withOpacity(0.2),
+                              borderRadius: const BorderRadius.all(
+                                Radius.circular(5),
                               ),
                             ),
-                          ],
-                        ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/icons/print.png',
+                                  width: 7.w,
+                                ),
+                                SizedBox(
+                                  width: 5.w,
+                                ),
+                                Text(
+                                  "Print Label",
+                                  style: appTheme.textTheme.bodySmall!.copyWith(
+                                    color: AppColors.print,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(
+                            height: 25.h,
+                          ),
+                          GestureDetector(
+                            onTap: () async {
+                              setState(() {
+                                isLoading = true; // Show loader
+                              });
+                              if (scanneresult != null &&
+                                  scanneresult!.buyerPoData != null) {
+                                String? currentstatus =
+                                    scanneresult!.buyerPoData!.currentstatus;
+                                if (currentstatus != null) {
+                                  var response =
+                                      await updateDetail(currentstatus);
+                                  if (response != null) {
+                                    setState(() {
+                                      isLoading = false; // Hide loader
+                                    });
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) => const QrCode()),
+                                    );
+                                  } else {
+                                    setState(() {
+                                      isLoading = false; // Hide loader
+                                    });
+                                    print('Update failed');
+                                  }
+                                } else {
+                                  setState(() {
+                                    isLoading = false; // Hide loader
+                                  });
+                                  print('Current status is null');
+                                }
+                              } else {
+                                setState(() {
+                                  isLoading = false; // Hide loader
+                                });
+                                print('Cart process or buyer data is null');
+                              }
+                            },
+                            child: Container(
+                              width: 85.w,
+                              height: 7.h,
+                              decoration: const BoxDecoration(
+                                color: AppColors.divider,
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(5)),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  "Go to Scanner",
+                                  style: appTheme.textTheme.labelMedium!
+                                      .copyWith(color: AppColors.background),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       SizedBox(height: 10.h),
                     ] else ...[

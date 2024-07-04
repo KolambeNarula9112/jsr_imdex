@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:jsr/apicalls/api_url.dart';
+import 'package:jsr/constants/constants.dart';
 import 'package:jsr/model/login_model.dart';
 import 'package:jsr/style/colors.dart';
 import 'package:jsr/style/styles.dart';
@@ -228,6 +229,7 @@ class _LoginPageState extends State<LoginPage> {
 Future<void> storedToken(String token) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setString('authToken', token);
+  Constants.tokenVal = token;
   print("Stored token: $token");
 }
   Future<LoginResponse?> loginUser(String email, String password) async {

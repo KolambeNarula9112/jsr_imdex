@@ -49,7 +49,8 @@ class _AddPageState extends State<AddPage> {
                               TextSpan(
                                 text: "PO56814",
                                 style: appTheme.textTheme.bodyMedium!.copyWith(
-                                  color: AppColors.redbutton,//appTheme.scaffoldBackgroundColor,
+                                  color: AppColors
+                                      .redbutton, //appTheme.scaffoldBackgroundColor,
                                 ),
                               ),
                             ],
@@ -59,7 +60,8 @@ class _AddPageState extends State<AddPage> {
                     ],
                   ),
                   Divider(
-                    color: AppColors.divider.withOpacity(0.3),//appTheme.dividerColor.withOpacity(0.3),
+                    color: AppColors.divider.withOpacity(
+                        0.3), //appTheme.dividerColor.withOpacity(0.3),
                     height: 3.h,
                   ),
                   ListView.builder(
@@ -130,8 +132,7 @@ class _AddPageState extends State<AddPage> {
                                                     ? "12"
                                                     : "Beading Received ",
                                         style: appTheme.textTheme.bodySmall!
-                                            .copyWith(
-                                                color: AppColors.divider),
+                                            .copyWith(color: AppColors.divider),
                                       ),
                                     ],
                                   ),
@@ -156,7 +157,8 @@ class _AddPageState extends State<AddPage> {
                   width: 90.w,
                   height: 5.h,
                   // color: Colors.red,
-                  color: AppColors.divider.withOpacity(0.1),//appTheme.primaryColor.withOpacity(0.1),
+                  color: AppColors.divider.withOpacity(
+                      0.1), //appTheme.primaryColor.withOpacity(0.1),
                   child: DropdownButtonFormField2<String>(
                     value: selectedValue,
                     onChanged: (String? newValue) {
@@ -191,29 +193,29 @@ class _AddPageState extends State<AddPage> {
             SizedBox(
               height: 30.h,
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 85.w,
-                  height: 7.h,
-                  decoration: BoxDecoration(
-                    color: AppColors.redbutton,//appTheme.errorColor,
-                    borderRadius: const BorderRadius.all(
-                      Radius.circular(5),
-                    ),
-                  ),
-                  child: Center(
-                    child: Text(
-                      "Add",
-                      style: appTheme.textTheme.labelMedium!.copyWith(
-                        color: AppColors.background,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            )
+            // Row(
+            
+            //   children: [
+            //     Container(
+            //       width: 85.w,
+            //       height: 7.h,
+            //       decoration: const BoxDecoration(
+            //         color: AppColors.redbutton, //appTheme.errorColor,
+            //         borderRadius: BorderRadius.all(
+            //           Radius.circular(5),
+            //         ),
+            //       ),
+            //       child: Center(
+            //         child: Text(
+            //           "Add",
+            //           style: appTheme.textTheme.labelMedium!.copyWith(
+            //             color: AppColors.background,
+            //           ),
+            //         ),
+            //       ),
+            //     ),
+            //   ],
+            // )
           ],
         ),
       ),
