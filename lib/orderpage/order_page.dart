@@ -8,7 +8,6 @@ import 'package:jsr/qrcode/qrcode.dart';
 import 'package:jsr/style/colors.dart';
 import 'package:jsr/style/styles.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-
 import 'demo.dart';
 
 class OrderPage extends StatefulWidget {
@@ -22,8 +21,8 @@ class OrderPage extends StatefulWidget {
 class _OrderPageState extends State<OrderPage> {
   ScannerModel? scanneresult;
   bool dataFetched = false;
+  bool isLoading = false; // Added loading state
   String? selectedValue;
-
 
   @override
   initState() {
@@ -47,26 +46,29 @@ class _OrderPageState extends State<OrderPage> {
     });
   }
 
-  Future<ScannerModel?> updateDetail(String currentstatus) async {
-    final api =
-        APICalls(path: '$updateURL/${widget.qrcodeID}', body: {"currentstatus": currentstatus});
-    final response = await api.patchData();
+Future<ScannerModel?> updateDetail(String currentstatus) async {
+  final updatedStatus = currentstatus == 'beading' ? 'beading received' : currentstatus;
+  final api = APICalls(
+    path: '$updateURL/${widget.qrcodeID}',
+    body: {"currentstatus": updatedStatus},
+  );
+  final response = await api.patchData();
 
-    if (response != null) {
-      debugPrint("Update response: $response"); // Print the raw response
-      final scanneresult = ScannerModel.fromJson(json: response);
-      debugPrint(
-          "Parsed cart process: $scanneresult"); // Print the parsed CartProcess object
-      if (scanneresult.status == 'success') {
-        debugPrint("Update successful!");
-        return scanneresult;
-      }
-      debugPrint("Update failed: ${scanneresult.status}");
-      return null;
+  if (response != null) {
+    debugPrint("Update response: $response");
+    final scanneresult = ScannerModel.fromJson(json: response);
+    debugPrint("Parsed cart process: $scanneresult");
+    if (scanneresult.buyerPoData!.currentstatus == updatedStatus) {
+      debugPrint("Update successful!");
+      return scanneresult;
     }
-
-    debugPrint("API call failed or returned null response.");
+    debugPrint("Update failed: ${scanneresult.status}");
+    return null;
   }
+
+  debugPrint("API call failed or returned null response.");
+  return null;
+}
 
   @override
   Widget build(BuildContext context) {
@@ -76,8 +78,10 @@ class _OrderPageState extends State<OrderPage> {
         toolbarHeight: 20,
         automaticallyImplyLeading: false,
       ),
-      body: dataFetched
-          ? SingleChildScrollView(
+      body: Stack(
+        children: [
+          if (dataFetched)
+            SingleChildScrollView(
               child: Column(
                 children: [
                   Container(
@@ -218,7 +222,6 @@ class _OrderPageState extends State<OrderPage> {
                     if (scanneresult?.buyerPoData?.currentstatus
                             ?.toLowerCase() ==
                         'packing') ...[
-                      // Show dropdown if currentstatus is "packing"
                       Container(
                         width: 90.w,
                         height: 8.h,
@@ -257,7 +260,6 @@ class _OrderPageState extends State<OrderPage> {
                     ] else if (scanneresult?.buyerPoData?.currentstatus
                             ?.toLowerCase() ==
                         'final repair') ...[
-                      // Show blue container if currentstatus is "final repair"
                       Container(
                         width: 85.w,
                         height: 7.h,
@@ -289,7 +291,6 @@ class _OrderPageState extends State<OrderPage> {
                       ),
                       SizedBox(height: 10.h),
                     ] else ...[
-                      // Show comment field, approve and reject buttons for other statuses
                       Container(
                         width: 85.w,
                         height: 15.h,
@@ -306,6 +307,9 @@ class _OrderPageState extends State<OrderPage> {
                       SizedBox(height: 10.h),
                       GestureDetector(
                         onTap: () async {
+                          setState(() {
+                            isLoading = true; // Show loader
+                          });
                           if (scanneresult != null &&
                               scanneresult!.buyerPoData != null) {
                             String? currentstatus =
@@ -313,39 +317,49 @@ class _OrderPageState extends State<OrderPage> {
                             if (currentstatus != null) {
                               var response = await updateDetail(currentstatus);
                               if (response != null) {
+                                setState(() {
+                                  isLoading = false; // Hide loader
+                                });
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                       builder: (context) => const QrCode()),
                                 );
+                              } else {
+                                setState(() {
+                                  isLoading = false; // Hide loader
+                                });
+                                print('Update failed');
                               }
                             } else {
-                              // Handle case where currentstatus is null
+                              setState(() {
+                                isLoading = false; // Hide loader
+                              });
                               print('Current status is null');
                             }
                           } else {
-                            // Handle case where cartProcess or buyerPoData is null
+                            setState(() {
+                              isLoading = false; // Hide loader
+                            });
                             print('Cart process or buyer data is null');
                           }
                         },
-                        child:  Container(
-                        width: 85.w,
-                        height: 7.h,
-                        decoration: const BoxDecoration(
-                          color: AppColors.approved,
-                          borderRadius: BorderRadius.all(Radius.circular(5)),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "Approved",
-                            style: appTheme.textTheme.labelMedium!
-                                .copyWith(color: AppColors.background),
+                        child: Container(
+                          width: 85.w,
+                          height: 7.h,
+                          decoration: const BoxDecoration(
+                            color: AppColors.approved,
+                            borderRadius: BorderRadius.all(Radius.circular(5)),
+                          ),
+                          child: Center(
+                            child: Text(
+                              "Approved",
+                              style: appTheme.textTheme.labelMedium!
+                                  .copyWith(color: AppColors.background),
+                            ),
                           ),
                         ),
                       ),
-                      ),
-                     
-
                       SizedBox(height: 5.h),
                       GestureDetector(
                         onTap: () {
@@ -379,7 +393,17 @@ class _OrderPageState extends State<OrderPage> {
                 ],
               ),
             )
-          : const Center(child: CircularProgressIndicator()),
+          else
+            const Center(child: CircularProgressIndicator()),
+          if (isLoading)
+            Container(
+              color: Colors.black.withOpacity(0.5),
+              child: const Center(
+                child: CircularProgressIndicator(),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
