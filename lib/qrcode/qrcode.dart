@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:jsr/approve-reject/order_page.dart';
+import 'package:jsr/orderpage/order_page.dart';
 import 'package:jsr/login/login.dart';
 import 'package:jsr/qrcode/scandetail.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';

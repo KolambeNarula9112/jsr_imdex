@@ -1,16 +1,15 @@
-import 'dart:convert';
-import 'dart:math';
-
 import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:jsr/apicalls/api_calls.dart';
 import 'package:jsr/apicalls/api_url.dart';
 import 'package:jsr/constants/constants.dart';
 import 'package:jsr/model/scanner_model.dart';
+import 'package:jsr/qrcode/qrcode.dart';
 import 'package:jsr/style/colors.dart';
 import 'package:jsr/style/styles.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+
+import 'demo.dart';
 
 class OrderPage extends StatefulWidget {
   const OrderPage({Key? key, required this.qrcodeID}) : super(key: key);
@@ -24,6 +23,7 @@ class _OrderPageState extends State<OrderPage> {
   ScannerModel? scanneresult;
   bool dataFetched = false;
   String? selectedValue;
+
 
   @override
   initState() {
@@ -45,6 +45,27 @@ class _OrderPageState extends State<OrderPage> {
         });
       }
     });
+  }
+
+  Future<ScannerModel?> updateDetail(String currentstatus) async {
+    final api =
+        APICalls(path: '$updateURL/${widget.qrcodeID}', body: {"currentstatus": currentstatus});
+    final response = await api.patchData();
+
+    if (response != null) {
+      debugPrint("Update response: $response"); // Print the raw response
+      final scanneresult = ScannerModel.fromJson(json: response);
+      debugPrint(
+          "Parsed cart process: $scanneresult"); // Print the parsed CartProcess object
+      if (scanneresult.status == 'success') {
+        debugPrint("Update successful!");
+        return scanneresult;
+      }
+      debugPrint("Update failed: ${scanneresult.status}");
+      return null;
+    }
+
+    debugPrint("API call failed or returned null response.");
   }
 
   @override
@@ -283,7 +304,31 @@ class _OrderPageState extends State<OrderPage> {
                         ),
                       ),
                       SizedBox(height: 10.h),
-                      Container(
+                      GestureDetector(
+                        onTap: () async {
+                          if (scanneresult != null &&
+                              scanneresult!.buyerPoData != null) {
+                            String? currentstatus =
+                                scanneresult!.buyerPoData!.currentstatus;
+                            if (currentstatus != null) {
+                              var response = await updateDetail(currentstatus);
+                              if (response != null) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) => const QrCode()),
+                                );
+                              }
+                            } else {
+                              // Handle case where currentstatus is null
+                              print('Current status is null');
+                            }
+                          } else {
+                            // Handle case where cartProcess or buyerPoData is null
+                            print('Cart process or buyer data is null');
+                          }
+                        },
+                        child:  Container(
                         width: 85.w,
                         height: 7.h,
                         decoration: const BoxDecoration(
@@ -298,22 +343,34 @@ class _OrderPageState extends State<OrderPage> {
                           ),
                         ),
                       ),
+                      ),
+                     
+
                       SizedBox(height: 5.h),
-                      Container(
-                        width: 85.w,
-                        height: 7.h,
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: AppColors.redbutton,
-                            width: 2.0,
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => const DemoPage()),
+                          );
+                        },
+                        child: Container(
+                          width: 85.w,
+                          height: 7.h,
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: AppColors.redbutton,
+                              width: 2.0,
+                            ),
+                            borderRadius: BorderRadius.circular(8.0),
                           ),
-                          borderRadius: BorderRadius.circular(8.0),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "Reject",
-                            style: appTheme.textTheme.labelMedium!
-                                .copyWith(color: AppColors.redbutton),
+                          child: Center(
+                            child: Text(
+                              "Reject",
+                              style: appTheme.textTheme.labelMedium!
+                                  .copyWith(color: AppColors.redbutton),
+                            ),
                           ),
                         ),
                       ),

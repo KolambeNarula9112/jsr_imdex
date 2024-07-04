@@ -23,12 +23,14 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ResponsiveSizer(builder: (context, orientation, screenType) {
       return MaterialApp(
-          theme: ThemeData(
-            
-            colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-            useMaterial3: true,
-          ),
-          home: initialToken != null ? const QrCode() : const LoginPage());
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+          useMaterial3: true,
+        ),
+        home: initialToken != null && initialToken!.isNotEmpty
+            ? QrCode()
+            : LoginPage(),
+      );
     });
   }
 }
@@ -47,7 +49,7 @@ class _SplashScreenState extends State<SplashScreen> {
       height: 100.h,
       width: 100.w,
       decoration: const BoxDecoration(
-        color: AppColors.background,//Colors.white,
+        color: AppColors.background, //Colors.white,
       ),
       alignment: Alignment.center,
       child: SizedBox(

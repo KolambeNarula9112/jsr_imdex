@@ -11,7 +11,7 @@ class ScannerModel {
     buyerPoData = json['buyerPoData'] != null
         ? new BuyerPoData.fromJson(json['buyerPoData'])
         : null;
-         print("ScannerModel.fromJson: status = $status, message = $message");
+    print("ScannerModel.fromJson: status = $status, message = $message");
     print("ScannerModel.fromJson: buyerPoData = $buyerPoData");
   }
 
@@ -81,7 +81,8 @@ class BuyerPoData {
     beaderid = json['beaderid'];
     sticherid = json['sticherid'];
 
-     print("BuyerPoData.fromJson: styleno = $styleno, colorid = $colorid, sizeno = $sizeno, currentstatus = $currentstatus, sId = $sId");
+    print(
+        "BuyerPoData.fromJson: styleno = $styleno, colorid = $colorid, sizeno = $sizeno, currentstatus = $currentstatus, sId = $sId");
     print("BuyerPoData.fromJson: beaderid = $beaderid, sticherid = $sticherid");
   }
 
@@ -110,9 +111,8 @@ class BuyerPoData {
     }
     data['beaderid'] = this.beaderid;
     data['sticherid'] = this.sticherid;
-     print("BuyerPoData.toJson: data = $data");
+    print("BuyerPoData.toJson: data = $data");
     return data;
-    
   }
 }
 
