@@ -135,6 +135,16 @@ class _OrderPageState extends State<OrderPage> {
     return null;
   }
 
+  void updateStitcherId(String? newValue) {
+    Data? selectedVendor =
+        vendor?.data?.firstWhere((data) => data.companyName == newValue);
+    if (selectedVendor != null) {
+      scanneresult?.buyerPoData?.sticherid = selectedVendor.companyName;
+    } else {
+      scanneresult?.buyerPoData?.sticherid = null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (scanneresult?.buyerPoData?.currentstatus?.toLowerCase() ==
@@ -307,6 +317,7 @@ class _OrderPageState extends State<OrderPage> {
                                 onChanged: (String? newValue) {
                                   setState(() {
                                     selectedValue = newValue;
+                                    updateStitcherId(newValue);
                                   });
                                 },
                                 items: vendorNames
@@ -334,17 +345,14 @@ class _OrderPageState extends State<OrderPage> {
                                 ),
                               ),
                             if (!dataFetched)
-                              Center(
+                              const Center(
                                 child: CircularProgressIndicator(),
                               ),
-
-                            // Existing code for 'beading received' status
-
                             SizedBox(height: 20.h),
                             GestureDetector(
                               onTap: () async {
                                 setState(() {
-                                  isLoading = true; // Show loader
+                                  isLoading = true; 
                                 });
                                 if (scanneresult != null &&
                                     scanneresult!.buyerPoData != null) {
