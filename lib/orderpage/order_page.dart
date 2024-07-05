@@ -21,7 +21,7 @@ class OrderPage extends StatefulWidget {
 class _OrderPageState extends State<OrderPage> {
   ScannerModel? scanneresult;
   bool dataFetched = false;
-  bool isLoading = false; // Added loading state
+  bool isLoading = false;
   String? selectedValue;
 
   @override
@@ -136,6 +136,10 @@ class _OrderPageState extends State<OrderPage> {
                                         style: appTheme.textTheme.bodyMedium,
                                       ),
                                       TextSpan(
+                                        text: " ",
+                                        style: appTheme.textTheme.bodyMedium,
+                                      ),
+                                      TextSpan(
                                         text: scanneresult!
                                                 .buyerPoData?.styleno?.hscode ??
                                             "null",
@@ -166,7 +170,9 @@ class _OrderPageState extends State<OrderPage> {
                                       flex: 3,
                                       child: Padding(
                                         padding: EdgeInsets.only(
-                                            left: 5.w, bottom: 3.h),
+                                          left: 5.w,
+                                          bottom: 3.h,
+                                        ),
                                         child: RichText(
                                           text: TextSpan(
                                             children: [
@@ -204,7 +210,7 @@ class _OrderPageState extends State<OrderPage> {
                                       ),
                                     ),
                                     Expanded(
-                                      flex: 3,
+                                      flex: 4,
                                       child: RichText(
                                         text: TextSpan(
                                           children: [
@@ -248,20 +254,13 @@ class _OrderPageState extends State<OrderPage> {
                     ),
                   ),
                   SizedBox(height: 5.h),
-                  if (scanneresult?.buyerPoData?.currentstatus?.toLowerCase() != 'shipped' &&
+                  if (scanneresult?.buyerPoData?.currentstatus?.toLowerCase() !=
+                          'shipped' &&
                       scanneresult?.buyerPoData?.currentstatus?.toLowerCase() !=
-                          'instore' &&
-                      scanneresult?.buyerPoData?.currentstatus?.toLowerCase() !=
-                          'box packing') ...[
-                    if (scanneresult?.buyerPoData?.currentstatus
-                                ?.toLowerCase() ==
-                            'packing' &&
-                        scanneresult?.buyerPoData?.currentstatus
-                                ?.toLowerCase() !=
-                            'stitching received' &&
-                        scanneresult?.buyerPoData?.currentstatus
-                                ?.toLowerCase() !=
-                            'beading received') ...[
+                          'instore') ...[
+                    if (scanneresult!.buyerPoData!.currentstatus!
+                            .toLowerCase() ==
+                        "beading received") ...[
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 10.w),
                         child: Column(
@@ -273,8 +272,11 @@ class _OrderPageState extends State<OrderPage> {
                                   selectedValue = newValue;
                                 });
                               },
-                              items: <String>['Option 1', 'Option 2', 'Option 3']
-                                  .map<DropdownMenuItem<String>>((String value) {
+                              items: <String>[
+                                'Option 1',
+                                'Option 2',
+                                'Option 3'
+                              ].map<DropdownMenuItem<String>>((String value) {
                                 return DropdownMenuItem<String>(
                                   value: value,
                                   child: Text(value),
@@ -316,7 +318,8 @@ class _OrderPageState extends State<OrderPage> {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                            builder: (context) => const QrCode()),
+                                            builder: (context) =>
+                                                const QrCode()),
                                       );
                                     } else {
                                       setState(() {
@@ -338,7 +341,6 @@ class _OrderPageState extends State<OrderPage> {
                                 }
                               },
                               child: Container(
-                                // width: 90.w,
                                 height: 7.h,
                                 color: AppColors.redbutton.withOpacity(0.5),
                                 child: Center(
@@ -353,12 +355,6 @@ class _OrderPageState extends State<OrderPage> {
                           ],
                         ),
                       ),
-                      // Container(
-                      //   width: 90.w,
-                      //   height: 30.h,
-                      //   color: AppColors.divider.withOpacity(0.2),
-
-                      // ),
                       SizedBox(height: 10.h),
                     ] else if (scanneresult?.buyerPoData?.currentstatus
                             ?.toLowerCase() ==
@@ -456,26 +452,215 @@ class _OrderPageState extends State<OrderPage> {
                           ),
                         ],
                       ),
-                      SizedBox(height: 10.h),
-                    ] else ...[
-                      Container(
-                        width: 85.w,
-                        height: 15.h,
-                        child: TextFormField(
-                          decoration: InputDecoration(
-                            contentPadding:
-                                EdgeInsets.symmetric(horizontal: 30.w),
-                            hintText: "Write Your Comment ",
-                            hintStyle: appTheme.textTheme.labelSmall!
-                                .copyWith(color: AppColors.blacktext),
-                          ),
+                    ] else if (scanneresult?.buyerPoData?.currentstatus
+                                ?.toLowerCase() ==
+                            'stitching received' ||
+                        scanneresult?.buyerPoData?.currentstatus
+                                ?.toLowerCase() ==
+                            'box packing') ...[
+                      Padding(
+                        padding:
+                            EdgeInsets.only(left: 5.h, right: 5.h, top: 35.h),
+                        child: Column(
+                          children: [
+                            GestureDetector(
+                              onTap: () async {
+                                setState(() {
+                                  isLoading = true; // Show loader
+                                });
+                                if (scanneresult != null &&
+                                    scanneresult!.buyerPoData != null) {
+                                  String? currentstatus =
+                                      scanneresult!.buyerPoData!.currentstatus;
+                                  if (currentstatus != null) {
+                                    var response =
+                                        await updateDetail(currentstatus);
+                                    if (response != null) {
+                                      setState(() {
+                                        isLoading = false; // Hide loader
+                                      });
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (context) =>
+                                                const QrCode()),
+                                      );
+                                    } else {
+                                      setState(() {
+                                        isLoading = false; // Hide loader
+                                      });
+                                      print('Update failed');
+                                    }
+                                  } else {
+                                    setState(() {
+                                      isLoading = false; // Hide loader
+                                    });
+                                    print('Current status is null');
+                                  }
+                                } else {
+                                  setState(() {
+                                    isLoading = false; // Hide loader
+                                  });
+                                  print('Cart process or buyer data is null');
+                                }
+                              },
+                              child: Container(
+                                // width: 90.w,
+                                height: 7.h,
+                                color: AppColors.redbutton.withOpacity(0.5),
+                                child: Center(
+                                  child: Text(
+                                    "Add",
+                                    style: appTheme.textTheme.labelMedium!
+                                        .copyWith(color: AppColors.background),
+                                  ),
+                                ),
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                    ] else if (scanneresult?.buyerPoData?.currentstatus
+                            ?.toLowerCase() ==
+                        'packing') ...[
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 10.w),
+                        child: Column(
+                          children: [
+                            DropdownButtonFormField2<String>(
+                              value: selectedValue,
+                              onChanged: (String? newValue) {
+                                setState(() {
+                                  selectedValue = newValue;
+                                });
+                              },
+                              items: <String>[
+                                'Option 1',
+                                'Option 2',
+                                'Option 3'
+                              ].map<DropdownMenuItem<String>>((String value) {
+                                return DropdownMenuItem<String>(
+                                  value: value,
+                                  child: Text(value),
+                                );
+                              }).toList(),
+                              decoration: InputDecoration(
+                                hintText: "Box List",
+                                hintStyle:
+                                    appTheme.textTheme.titleMedium!.copyWith(
+                                  color: AppColors.divider,
+                                ),
+                                disabledBorder: InputBorder.none,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(5.0),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16.0,
+                                  vertical: 12.0,
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: 20.h),
+                            GestureDetector(
+                              onTap: () async {
+                                setState(() {
+                                  isLoading = true; // Show loader
+                                });
+                                if (scanneresult != null &&
+                                    scanneresult!.buyerPoData != null) {
+                                  String? currentstatus =
+                                      scanneresult!.buyerPoData!.currentstatus;
+                                  if (currentstatus != null) {
+                                    var response =
+                                        await updateDetail(currentstatus);
+                                    if (response != null) {
+                                      setState(() {
+                                        isLoading = false; // Hide loader
+                                      });
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (context) =>
+                                                const QrCode()),
+                                      );
+                                    } else {
+                                      setState(() {
+                                        isLoading = false; // Hide loader
+                                      });
+                                      print('Update failed');
+                                    }
+                                  } else {
+                                    setState(() {
+                                      isLoading = false; // Hide loader
+                                    });
+                                    print('Current status is null');
+                                  }
+                                } else {
+                                  setState(() {
+                                    isLoading = false; // Hide loader
+                                  });
+                                  print('Cart process or buyer data is null');
+                                }
+                              },
+                              child: Container(
+                                height: 7.h,
+                                color: AppColors.redbutton.withOpacity(0.5),
+                                child: Center(
+                                  child: Text(
+                                    "Add",
+                                    style: appTheme.textTheme.labelMedium!
+                                        .copyWith(color: AppColors.background),
+                                  ),
+                                ),
+                              ),
+                            )
+                          ],
                         ),
                       ),
                       SizedBox(height: 10.h),
+                    ] else ...[
+                      Padding(
+                        padding: EdgeInsets.only(
+                          left: 10.w,
+                          right: 10.w,
+                        ),
+                        child: TextFormField(
+                          decoration: InputDecoration(
+                            hintText: "Write Your Comment",
+                            hintStyle: appTheme.textTheme.labelSmall!
+                                .copyWith(color: AppColors.blacktext),
+                            border: const UnderlineInputBorder(
+                              borderSide: BorderSide(
+                                color: AppColors.divider,
+                                width: 1.0,
+                              ),
+                            ),
+                            enabledBorder: const UnderlineInputBorder(
+                              borderSide: BorderSide(
+                                color: AppColors.divider,
+                                width: 1.0,
+                              ),
+                            ),
+                            contentPadding:
+                                EdgeInsets.symmetric(horizontal: 10.h),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter your email';
+                            }
+                            final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
+                            if (!emailRegex.hasMatch(value)) {
+                              return 'Please enter a valid email address';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                      SizedBox(height: 22.h),
                       GestureDetector(
                         onTap: () async {
                           setState(() {
-                            isLoading = true; // Show loader
+                            isLoading = true;
                           });
                           if (scanneresult != null &&
                               scanneresult!.buyerPoData != null) {
