@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:jsr/apicalls/api_calls.dart';
 import 'package:jsr/apicalls/api_url.dart';
 import 'package:jsr/constants/constants.dart';
 import 'package:jsr/model/scanner_model.dart';
+import 'package:jsr/model/vendor_model.dart';
 import 'package:jsr/qrcode/qrcode.dart';
 import 'package:jsr/style/colors.dart';
 import 'package:jsr/style/styles.dart';
@@ -20,14 +23,17 @@ class OrderPage extends StatefulWidget {
 
 class _OrderPageState extends State<OrderPage> {
   ScannerModel? scanneresult;
+  VendorModel? vendor;
   bool dataFetched = false;
   bool isLoading = false;
   String? selectedValue;
+  List<String> vendorNames = [];
 
   @override
   initState() {
     super.initState();
     getDetail();
+    getVendor();
   }
 
   Future<void> getDetail() async {
@@ -40,6 +46,32 @@ class _OrderPageState extends State<OrderPage> {
         print("scan result:${response.toString()}");
         setState(() {
           scanneresult = ScannerModel.fromJson(json: response['body']);
+          dataFetched = true;
+        });
+      }
+    });
+  }
+
+  Future<void> getVendor() async {
+    print("vendor list");
+    APICalls apiCalls = APICalls(
+      path: '$vendorURL',
+      body: {},
+    );
+    await apiCalls.getData().then((response) {
+      if (response != null) {
+        print(
+          "company:${response.toString()}",
+        );
+        setState(() {
+          vendor = VendorModel.fromJson(json: response['body']);
+          if (vendor != null && vendor!.data != null) {
+            vendorNames = vendor!.data!
+                .where((data) => data.companyName != null)
+                .map((data) => data.companyName!)
+                .toList();
+            print("qwertyyyyyyy:$vendorNames");
+          }
           dataFetched = true;
         });
       }
@@ -105,7 +137,11 @@ class _OrderPageState extends State<OrderPage> {
 
   @override
   Widget build(BuildContext context) {
-    print("ApproveRejectPage built");
+    if (scanneresult?.buyerPoData?.currentstatus?.toLowerCase() ==
+            'beading received' &&
+        !dataFetched) {
+      getVendor();
+    }
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 20,
@@ -265,39 +301,45 @@ class _OrderPageState extends State<OrderPage> {
                         padding: EdgeInsets.symmetric(horizontal: 10.w),
                         child: Column(
                           children: [
-                            DropdownButtonFormField2<String>(
-                              value: selectedValue,
-                              onChanged: (String? newValue) {
-                                setState(() {
-                                  selectedValue = newValue;
-                                });
-                              },
-                              items: <String>[
-                                'Option 1',
-                                'Option 2',
-                                'Option 3'
-                              ].map<DropdownMenuItem<String>>((String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: Text(value),
-                                );
-                              }).toList(),
-                              decoration: InputDecoration(
-                                hintText: "Select Stitches",
-                                hintStyle:
-                                    appTheme.textTheme.titleMedium!.copyWith(
-                                  color: AppColors.divider,
-                                ),
-                                disabledBorder: InputBorder.none,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(5.0),
-                                ),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16.0,
-                                  vertical: 12.0,
+                            if (dataFetched)
+                              DropdownButtonFormField2<String>(
+                                value: selectedValue,
+                                onChanged: (String? newValue) {
+                                  setState(() {
+                                    selectedValue = newValue;
+                                  });
+                                },
+                                items: vendorNames
+                                    .map<DropdownMenuItem<String>>(
+                                        (String value) {
+                                  return DropdownMenuItem<String>(
+                                    value: value,
+                                    child: Text(value),
+                                  );
+                                }).toList(),
+                                decoration: InputDecoration(
+                                  hintText: "Select Stitches",
+                                  hintStyle:
+                                      appTheme.textTheme.titleMedium!.copyWith(
+                                    color: AppColors.divider,
+                                  ),
+                                  disabledBorder: InputBorder.none,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(5.0),
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16.0,
+                                    vertical: 12.0,
+                                  ),
                                 ),
                               ),
-                            ),
+                            if (!dataFetched)
+                              Center(
+                                child: CircularProgressIndicator(),
+                              ),
+
+                            // Existing code for 'beading received' status
+
                             SizedBox(height: 20.h),
                             GestureDetector(
                               onTap: () async {
