@@ -55,8 +55,8 @@ class _SplashScreenState extends State<SplashScreen> {
         context,
         MaterialPageRoute(
           builder: (context)=> widget.initialToken != null && widget.initialToken!.isNotEmpty
-              ? QrCode()
-              : LoginPage(),
+              ? const QrCode()
+              : const LoginPage(),
         ),
       ),
     );
