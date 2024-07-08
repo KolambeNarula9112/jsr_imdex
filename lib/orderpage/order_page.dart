@@ -11,6 +11,7 @@ import 'package:jsr/qrcode/qrcode.dart';
 import 'package:jsr/style/colors.dart';
 import 'package:jsr/style/styles.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import '../model/boxpacking_model.dart';
 import 'demo.dart';
 
 class OrderPage extends StatefulWidget {
@@ -24,17 +25,25 @@ class OrderPage extends StatefulWidget {
 class _OrderPageState extends State<OrderPage> {
   ScannerModel? scanneresult;
   VendorModel? vendor;
+  BoxPackingModel? boxpacking;
   bool dataFetched = false;
   bool isLoading = false;
   String? selectedValue;
   List<String> vendorNames = [];
-
+  List<String> packingNames = [];
+  
   @override
   initState() {
     super.initState();
-    getDetail();
-    getVendor();
+    intitializeData();
   }
+
+  intitializeData() async{
+    await getDetail();
+    await getVendor();
+    await getBoxPacking(scanneresult!.buyerPoid!.ponumber!);
+  }
+
 
   Future<void> getDetail() async {
     print("function started");
@@ -52,67 +61,126 @@ class _OrderPageState extends State<OrderPage> {
     });
   }
 
-Future<void> getVendor() async {
-  print("vendor list");
-  try {
-    APICalls apiCalls = APICalls(
-      path: '$vendorURL',
-      body: {},
-    );
-    final response = await apiCalls.getData();
-    if (response != null) {
-      print("company:${response.toString()}");
-      setState(() {
-        vendor = VendorModel.fromJson(json: response['body']);
-        print("qwertyyyyyyyqqqqqqqqqqqqqqqqqqqqqqqqqqqq:${vendor!.data!.length}");
-        if (vendor?.data != null && vendor!.data!.isNotEmpty) {
-          vendorNames = List<String>.from(vendor!.data!.map((e) => e.companyName ?? '')).toList();
-          // vendorNames = vendor!.data!
-          //     .where((data) => data.sticherid != null)
-          //     .map((data) => data.sticherid!.companyName!)
-          //     .toList();
-          setState(() {});
-          
-          if (vendorNames.isNotEmpty) {
-            print("qwertyyyyyyy:$vendorNames");
+  Future<void> getVendor() async {
+    print("vendor list");
+    try {
+      APICalls apiCalls = APICalls(
+        path: '$vendorURL',
+        body: {},
+      );
+      final response = await apiCalls.getData();
+      if (response != null) {
+        // print("company:${response.toString()}");
+        setState(() {
+          vendor = VendorModel.fromJson(json: response['body']);
+          // print(
+          //     "qwertyyyyyyy:${vendor!.data!.length}");
+          if (vendor?.data != null && vendor!.data!.isNotEmpty) {
+            vendorNames =
+                List<String>.from(vendor!.data!.map((e) => e.companyName ?? ''))
+                    .toList();
+
+            setState(() {});
+
+            if (vendorNames.isNotEmpty) {
+              print("qwertyyyyyyy:$vendorNames");
+            } else {
+              print("No valid vendor names found.");
+            }
           } else {
-            print("No valid vendor names found.");
+            print("No vendor data available.");
           }
-        } else {
-          print("No vendor data available.");
-        }
-        dataFetched = true;
-      });
+          dataFetched = true;
+        });
+      }
+    } catch (e) {
+      // Handle any exceptions that might occur
+      print("Error fetching vendor data: $e");
     }
-  } catch (e) {
-    // Handle any exceptions that might occur
-    print("Error fetching vendor data: $e");
   }
-}
-void updateSticherid(String selectedVendorName) {
-  if (scanneresult != null && scanneresult!.buyerPoData != null && vendor != null) {
-    // Find the vendor data matching the selected vendor name
-    var selectedVendor = vendor!.data!.firstWhere(
-      (vendor) => vendor.companyName == selectedVendorName,
-     
-    );
 
-    if (selectedVendor != null) {
-    
-      Sticherid newSticherid = Sticherid(companyName: selectedVendor.companyName);
-      
-      setState(() {
-        scanneresult!.buyerPoData!.sticherid = newSticherid;
-      });
+  Future<void> getBoxPacking(String ponumber) async {
+    print("Box-Packing List");
+    try {
+      APICalls apiCalls = APICalls(
+        path: "$packingURL/$ponumber",
+        body: {},
+      );
+      final response = await apiCalls.getData();
+      if (response != null) {
+        print("boxpacking:${response.toString()}");
+        setState(() {
+          boxpacking = BoxPackingModel.fromJson(json: response['body']);
+          print("123456789:${boxpacking!.boxPackings}");
+          if (boxpacking?.boxPackings != null &&
+              boxpacking!.boxPackings!.isNotEmpty) {
+            packingNames = List<String>.from(
+                boxpacking!.boxPackings!.map((e) => e.boxname ?? '')).toList();
+
+            setState(() {});
+
+            if (packingNames.isNotEmpty) {
+              print("hey:$packingNames");
+            } else {
+              print("No valid packingNames names found.");
+            }
+          } else {
+            print("No packingNames data available.");
+          }
+          dataFetched = true;
+        });
+      }
+    } catch (e) {
+      print("Error fetching packingNames data: $e");
+    }
+  }
+
+  void updateSticherid(String selectedVendorName) {
+    if (scanneresult != null &&
+        scanneresult!.buyerPoData != null &&
+        vendor != null) {
+      // Find the vendor data matching the selected vendor name
+      var selectedVendor = vendor!.data!.firstWhere(
+        (vendor) => vendor.companyName == selectedVendorName,
+      );
+
+      if (selectedVendor != null) {
+        Sticherid newSticherid =
+            Sticherid(companyName: selectedVendor.companyName);
+
+        setState(() {
+          scanneresult!.buyerPoData!.sticherid = newSticherid;
+        });
+      } else {
+        print('Selected vendor not found');
+      }
     } else {
-      print('Selected vendor not found');
+      print('Scanner result, buyerPoData, or vendor data is null');
     }
-  } else {
-    print('Scanner result, buyerPoData, or vendor data is null');
   }
-}
 
+  void updateBoxpACKING(String selectedVendorName) {
+    if (scanneresult != null &&
+        scanneresult!.buyerPoData != null &&
+        vendor != null) {
+      var selectedVendor = vendor!.data!.firstWhere(
+        (vendor) => vendor.companyName == selectedVendorName,
+      );
 
+      if (selectedVendor != null) {
+        Sticherid newSticherid =
+            Sticherid(companyName: selectedVendor.companyName);
+
+        setState(() {
+          scanneresult!.buyerPoData!.sticherid = newSticherid;
+        });
+      } else {
+        print('Selected vendor not found');
+      }
+    } else {
+      print('Scanner result, buyerPoData, or vendor data is null');
+    }
+  }
 
   Future<ScannerModel?> updateDetail(String currentstatus) async {
     String updatedStatus;
@@ -171,7 +239,6 @@ void updateSticherid(String selectedVendorName) {
     return null;
   }
 
-
   @override
   Widget build(BuildContext context) {
     if (scanneresult?.buyerPoData?.currentstatus?.toLowerCase() ==
@@ -213,9 +280,9 @@ void updateSticherid(String selectedVendorName) {
                                         style: appTheme.textTheme.bodyMedium,
                                       ),
                                       TextSpan(
-                                        text: scanneresult!
-                                                .buyerPoid!.ponumber ??
-                                            "null",
+                                        text:
+                                            scanneresult!.buyerPoid!.ponumber ??
+                                                "null",
                                         style: appTheme.textTheme.bodyMedium!
                                             .copyWith(
                                           color: AppColors.redbutton,
@@ -344,7 +411,7 @@ void updateSticherid(String selectedVendorName) {
                                 onChanged: (String? newValue) {
                                   setState(() {
                                     selectedValue = newValue;
-                                   updateSticherid(newValue!);
+                                    updateSticherid(newValue!);
                                   });
                                 },
                                 items: vendorNames
@@ -379,14 +446,15 @@ void updateSticherid(String selectedVendorName) {
                             GestureDetector(
                               onTap: () async {
                                 setState(() {
-                                  isLoading = true; 
+                                  isLoading = true;
                                 });
                                 if (scanneresult != null &&
                                     scanneresult!.buyerPoData != null) {
                                   String? currentstatus =
                                       scanneresult!.buyerPoData!.currentstatus;
                                   if (currentstatus != null) {
-                                       print('Current status: $currentstatus'); // Print statement added
+                                    print(
+                                        'Current status: $currentstatus'); // Print statement added
                                     var response =
                                         await updateDetail(currentstatus);
                                     if (response != null) {
@@ -610,13 +678,11 @@ void updateSticherid(String selectedVendorName) {
                               onChanged: (String? newValue) {
                                 setState(() {
                                   selectedValue = newValue;
+                                  //  updateSticherid(newValue!);
                                 });
                               },
-                              items: <String>[
-                                'Option 1',
-                                'Option 2',
-                                'Option 3'
-                              ].map<DropdownMenuItem<String>>((String value) {
+                              items: packingNames.map<DropdownMenuItem<String>>(
+                                  (String value) {
                                 return DropdownMenuItem<String>(
                                   value: value,
                                   child: Text(value),
