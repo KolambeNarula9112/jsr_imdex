@@ -52,31 +52,67 @@ class _OrderPageState extends State<OrderPage> {
     });
   }
 
-  Future<void> getVendor() async {
-    print("vendor list");
+Future<void> getVendor() async {
+  print("vendor list");
+  try {
     APICalls apiCalls = APICalls(
       path: '$vendorURL',
       body: {},
     );
-    await apiCalls.getData().then((response) {
-      if (response != null) {
-        print(
-          "company:${response.toString()}",
-        );
-        setState(() {
-          vendor = VendorModel.fromJson(json: response['body']);
-          if (vendor != null && vendor!.data != null) {
-            vendorNames = vendor!.data!
-                .where((data) => data.companyName != null)
-                .map((data) => data.companyName!)
-                .toList();
+    final response = await apiCalls.getData();
+    if (response != null) {
+      print("company:${response.toString()}");
+      setState(() {
+        vendor = VendorModel.fromJson(json: response['body']);
+        print("qwertyyyyyyyqqqqqqqqqqqqqqqqqqqqqqqqqqqq:${vendor!.data!.length}");
+        if (vendor?.data != null && vendor!.data!.isNotEmpty) {
+          vendorNames = List<String>.from(vendor!.data!.map((e) => e.companyName ?? '')).toList();
+          // vendorNames = vendor!.data!
+          //     .where((data) => data.sticherid != null)
+          //     .map((data) => data.sticherid!.companyName!)
+          //     .toList();
+          setState(() {});
+          
+          if (vendorNames.isNotEmpty) {
             print("qwertyyyyyyy:$vendorNames");
+          } else {
+            print("No valid vendor names found.");
           }
-          dataFetched = true;
-        });
-      }
-    });
+        } else {
+          print("No vendor data available.");
+        }
+        dataFetched = true;
+      });
+    }
+  } catch (e) {
+    // Handle any exceptions that might occur
+    print("Error fetching vendor data: $e");
   }
+}
+void updateSticherid(String selectedVendorName) {
+  if (scanneresult != null && scanneresult!.buyerPoData != null && vendor != null) {
+    // Find the vendor data matching the selected vendor name
+    var selectedVendor = vendor!.data!.firstWhere(
+      (vendor) => vendor.companyName == selectedVendorName,
+     
+    );
+
+    if (selectedVendor != null) {
+    
+      Sticherid newSticherid = Sticherid(companyName: selectedVendor.companyName);
+      
+      setState(() {
+        scanneresult!.buyerPoData!.sticherid = newSticherid;
+      });
+    } else {
+      print('Selected vendor not found');
+    }
+  } else {
+    print('Scanner result, buyerPoData, or vendor data is null');
+  }
+}
+
+
 
   Future<ScannerModel?> updateDetail(String currentstatus) async {
     String updatedStatus;
@@ -135,15 +171,6 @@ class _OrderPageState extends State<OrderPage> {
     return null;
   }
 
-  void updateStitcherId(String? newValue) {
-    Data? selectedVendor =
-        vendor?.data?.firstWhere((data) => data.companyName == newValue);
-    if (selectedVendor != null) {
-      scanneresult?.buyerPoData?.sticherid = selectedVendor.companyName;
-    } else {
-      scanneresult?.buyerPoData?.sticherid = null;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -187,7 +214,7 @@ class _OrderPageState extends State<OrderPage> {
                                       ),
                                       TextSpan(
                                         text: scanneresult!
-                                                .buyerPoData?.styleno?.hscode ??
+                                                .buyerPoData?.styleno!.hscode ??
                                             "null",
                                         style: appTheme.textTheme.bodyMedium!
                                             .copyWith(
@@ -317,7 +344,7 @@ class _OrderPageState extends State<OrderPage> {
                                 onChanged: (String? newValue) {
                                   setState(() {
                                     selectedValue = newValue;
-                                    updateStitcherId(newValue);
+                                   updateSticherid(newValue!);
                                   });
                                 },
                                 items: vendorNames
@@ -359,6 +386,7 @@ class _OrderPageState extends State<OrderPage> {
                                   String? currentstatus =
                                       scanneresult!.buyerPoData!.currentstatus;
                                   if (currentstatus != null) {
+                                       print('Current status: $currentstatus'); // Print statement added
                                     var response =
                                         await updateDetail(currentstatus);
                                     if (response != null) {
