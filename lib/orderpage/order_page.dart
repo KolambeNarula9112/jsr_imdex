@@ -214,7 +214,7 @@ void updateSticherid(String selectedVendorName) {
                                       ),
                                       TextSpan(
                                         text: scanneresult!
-                                                .buyerPoData?.styleno!.hscode ??
+                                                .buyerPoid!.ponumber ??
                                             "null",
                                         style: appTheme.textTheme.bodyMedium!
                                             .copyWith(

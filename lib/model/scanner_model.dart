@@ -2,6 +2,7 @@ class ScannerModel {
   String? status;
   String? message;
   BuyerPoData? buyerPoData;
+  BuyerPoid? buyerPoid;
 
   ScannerModel({this.status, this.message, this.buyerPoData});
 
@@ -11,6 +12,9 @@ class ScannerModel {
     buyerPoData = json['buyerPoData'] != null
         ? new BuyerPoData.fromJson(json['buyerPoData'])
         : null;
+    buyerPoid = json['buyerPoid'] != null
+        ? new BuyerPoid.fromJson(json['buyerPoid'])
+        : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -19,6 +23,9 @@ class ScannerModel {
     data['message'] = this.message;
     if (this.buyerPoData != null) {
       data['buyerPoData'] = this.buyerPoData!.toJson();
+    }
+    if (this.buyerPoid != null) {
+      data['buyerPoid'] = this.buyerPoid!.toJson();
     }
     return data;
   }
@@ -399,7 +406,65 @@ class Sticherid {
     return data;
   }
 }
+class BuyerPoid {
+  String? sId;
+  String? customerid;
+  String? ponumber;
+  String? jsrponumber;
+  bool? isdelete;
+  String? duedate;
+  List<Items>? styles;
+  String? createdAt;
+  String? updatedAt;
+  int? iV;
 
+  BuyerPoid(
+      {this.sId,
+      this.customerid,
+      this.ponumber,
+      this.jsrponumber,
+      this.isdelete,
+      this.duedate,
+      this.styles,
+      this.createdAt,
+      this.updatedAt,
+      this.iV});
+
+  BuyerPoid.fromJson(Map<String, dynamic> json) {
+    sId = json['_id'];
+    customerid = json['customerid'];
+    ponumber = json['ponumber'];
+    jsrponumber = json['jsrponumber'];
+    isdelete = json['isdelete'];
+    duedate = json['duedate'];
+    if (json['styles'] != null) {
+      styles = <Items>[];
+      json['styles'].forEach((v) {
+        styles!.add(new Items.fromJson(v));
+      });
+    }
+    createdAt = json['createdAt'];
+    updatedAt = json['updatedAt'];
+    iV = json['__v'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['_id'] = this.sId;
+    data['customerid'] = this.customerid;
+    data['ponumber'] = this.ponumber;
+    data['jsrponumber'] = this.jsrponumber;
+    data['isdelete'] = this.isdelete;
+    data['duedate'] = this.duedate;
+    if (this.styles != null) {
+      data['styles'] = this.styles!.map((v) => v.toJson()).toList();
+    }
+    data['createdAt'] = this.createdAt;
+    data['updatedAt'] = this.updatedAt;
+    data['__v'] = this.iV;
+    return data;
+  }
+}
 // class ScannerModel {
 //   String? status;
 //   String? message;
