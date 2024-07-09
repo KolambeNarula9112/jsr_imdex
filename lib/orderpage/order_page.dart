@@ -538,7 +538,7 @@ class _OrderPageState extends State<OrderPage> {
                                           context,
                                           MaterialPageRoute(
                                             builder: (context) => DisplayQrPage(
-                                                qrData: widget.result!.code!),
+                                                qrData: widget.result!.code!,qrcodeID: widget.result!.code!.split('/').last,),
                                           ),
                                         );
                                       }
