@@ -10,8 +10,26 @@ class DemoPage extends StatefulWidget {
 class _DemoPageState extends State<DemoPage> {
   @override
   Widget build(BuildContext context) {
-    return  Scaffold(
-      appBar: AppBar(title: Text("heyyyy"),),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Center(
+          child: Text(
+            "pdf ",
+          ),
+        ),
+      ),
+      body: Center(
+        child: Container(
+          width: 150,
+          height: 50,
+          color: Colors.green,
+          child: const Center(
+            child: Text(
+              "Print label",
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

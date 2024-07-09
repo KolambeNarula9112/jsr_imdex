@@ -31,19 +31,18 @@ class _OrderPageState extends State<OrderPage> {
   String? selectedValue;
   List<String> vendorNames = [];
   List<String> packingNames = [];
-  
+
   @override
   initState() {
     super.initState();
     intitializeData();
   }
 
-  intitializeData() async{
+  intitializeData() async {
     await getDetail();
     await getVendor();
     await getBoxPacking(scanneresult!.buyerPoid!.ponumber!);
   }
-
 
   Future<void> getDetail() async {
     print("function started");

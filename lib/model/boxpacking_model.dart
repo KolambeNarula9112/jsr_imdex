@@ -7,26 +7,28 @@ class BoxPackingModel {
 
   BoxPackingModel({this.status, this.message, this.boxPackings});
 
-BoxPackingModel.fromJson({required Map<String, dynamic> json}) {
-  print("BoxPackingModel.fromJson called");
-  status = json['status'];
-  message = json['message'];
-  if (json['boxPackings'] != null) {
-    boxPackings = <BoxPackings>[];
-    json['boxPackings'].forEach((v) {
-      print("BoxPackings.fromJson called");
-      BoxPackings boxPacking = BoxPackings.fromJson(v);
-      boxPackings!.add(boxPacking);
-      print("Box Packing Data: $boxPacking");
-    });
+  BoxPackingModel.fromJson({required Map<String, dynamic> json}) {
+    print("BoxPackingModel.fromJson called with JSON: $json");
+    status = json['status'];
+    message = json['message'];
+    print("Parsed status: $status, message: $message");
+    if (json['boxPackings'] != null) {
+      boxPackings = <BoxPackings>[];
+      json['boxPackings'].forEach((v) {
+        print("BoxPackings.fromJson called with: $v");
+        BoxPackings boxPacking = BoxPackings.fromJson(v);
+        boxPackings!.add(boxPacking);
+        print("Box Packing Data: $boxPacking");
+      });
+    }
   }
-}
+
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['status'] = this.status;
-    data['message'] = this.message;
-    if (this.boxPackings != null) {
-      data['boxPackings'] = this.boxPackings!.map((v) => v.toJson()).toList();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['status'] = status;
+    data['message'] = message;
+    if (boxPackings != null) {
+      data['boxPackings'] = boxPackings!.map((v) => v.toJson()).toList();
     }
     return data;
   }
