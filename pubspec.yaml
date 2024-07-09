@@ -35,6 +35,8 @@ dependencies:
   qr_code_scanner:
   shared_preferences:
   qr_flutter:
+  printing:
+  pdf: 
 
 
   # The following adds the Cupertino Icons font to your application.

@@ -38,7 +38,7 @@ class BoxPackings {
   String? sId;
   String? buyerPoid;
   String? boxname;
-  List<Items>? items;
+  List<String>? items;
   String? ponumber;
   String? createdAt;
   String? updatedAt;
@@ -59,9 +59,9 @@ class BoxPackings {
     buyerPoid = json['buyerPoid'];
     boxname = json['boxname'];
     if (json['items'] != null) {
-      items = <Items>[];
+      items = [];
       json['items'].forEach((v) {
-        items!.add(new Items.fromJson(v));
+        items!.add(v);
       });
     }
     ponumber = json['ponumber'];
@@ -76,7 +76,7 @@ class BoxPackings {
     data['buyerPoid'] = this.buyerPoid;
     data['boxname'] = this.boxname;
     if (this.items != null) {
-      data['items'] = this.items!.map((v) => v.toJson()).toList();
+      data['items'] = this.items!.map((v) => v).toList();
     }
     data['ponumber'] = this.ponumber;
     data['createdAt'] = this.createdAt;
