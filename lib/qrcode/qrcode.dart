@@ -1,17 +1,15 @@
 import 'dart:developer';
 import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:jsr/orderpage/order_page.dart';
 import 'package:jsr/login/login.dart';
-import 'package:jsr/qrcode/scandetail.dart';
+import 'package:jsr/qrcode/display.dart';
+import 'package:jsr/style/colors.dart';
+import 'package:jsr/style/styles.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../style/colors.dart';
-import '../style/styles.dart';
 
 class QrCode extends StatefulWidget {
   const QrCode({super.key});
@@ -71,7 +69,7 @@ class _QrCodeState extends State<QrCode> {
                             'Barcode Type: ${describeEnum(result!.format)} Data: ${result!.code}')
                         : const Text('Scan a code'),
                   ),
-                  GestureDetector(
+                   GestureDetector(
                     onTap: _logout,
                     child: Container(
                       width: 15.w,
@@ -88,6 +86,21 @@ class _QrCodeState extends State<QrCode> {
                       ),
                     ),
                   )
+
+                  // ElevatedButton(
+                  //   onPressed: () {
+                  //     if (result != null) {
+                  //       Navigator.push(
+                  //         context,
+                  //         MaterialPageRoute(
+                  //           builder: (context) =>
+                  //               DisplayQrPage(qrData: result!.code!),
+                  //         ),
+                  //       );
+                  //     }
+                  //   },
+                  //   child: const Text('Show QR Code'),
+                  // )
                 ],
               ),
             ),
@@ -130,11 +143,13 @@ class _QrCodeState extends State<QrCode> {
         print('Scanned QR Code: ${result!.code}');
         pushed = true;
         Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) =>
-                        OrderPage(qrcodeID: result!.code!.split('/').last)))
-            .then((value) {
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+                OrderPage(qrcodeID: result!.code!.split('/').last, result: result!,),
+             
+          ),
+        ).then((value) {
           pushed = false;
         });
       }

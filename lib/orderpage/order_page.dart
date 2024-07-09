@@ -7,16 +7,20 @@ import 'package:jsr/apicalls/api_url.dart';
 import 'package:jsr/constants/constants.dart';
 import 'package:jsr/model/scanner_model.dart';
 import 'package:jsr/model/vendor_model.dart';
+import 'package:jsr/qrcode/display.dart';
 import 'package:jsr/qrcode/qrcode.dart';
 import 'package:jsr/style/colors.dart';
 import 'package:jsr/style/styles.dart';
+import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import '../model/boxpacking_model.dart';
 import 'demo.dart';
 
 class OrderPage extends StatefulWidget {
-  const OrderPage({Key? key, required this.qrcodeID}) : super(key: key);
+  const OrderPage({Key? key, required this.qrcodeID, required this.result})
+      : super(key: key);
   final String qrcodeID;
+  final Barcode result;
 
   @override
   State<OrderPage> createState() => _OrderPageState();
@@ -516,23 +520,39 @@ class _OrderPageState extends State<OrderPage> {
                                 Radius.circular(5),
                               ),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  'assets/icons/print.png',
-                                  width: 7.w,
-                                ),
-                                SizedBox(
-                                  width: 5.w,
-                                ),
-                                Text(
-                                  "Print Label",
-                                  style: appTheme.textTheme.bodySmall!.copyWith(
-                                    color: AppColors.print,
+                            child: Center(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Image.asset(
+                                    'assets/icons/print.png',
+                                    width: 7.w,
                                   ),
-                                ),
-                              ],
+                                  SizedBox(
+                                    width: 5.w,
+                                  ),
+                                  GestureDetector(
+                                    onTap: () {
+                                      if (widget.result != null) {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => DisplayQrPage(
+                                                qrData: widget.result!.code!),
+                                          ),
+                                        );
+                                      }
+                                    },
+                                    child: Text(
+                                      "Print Label",
+                                      style: appTheme.textTheme.bodySmall!
+                                          .copyWith(
+                                        color: AppColors.print,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                           SizedBox(
