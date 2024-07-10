@@ -4,7 +4,7 @@ class ScannerModel {
   BuyerPoData? buyerPoData;
   BuyerPoid? buyerPoid;
 
-  ScannerModel({this.status, this.message, this.buyerPoData});
+  ScannerModel({this.status, this.message, this.buyerPoData, this.buyerPoid});
 
   ScannerModel.fromJson({required Map<String, dynamic> json}) {
     status = json['status'];
@@ -15,10 +15,11 @@ class ScannerModel {
     buyerPoid = json['buyerPoid'] != null
         ? new BuyerPoid.fromJson(json['buyerPoid'])
         : null;
+    print("ScannelModel:$json");
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['status'] = this.status;
     data['message'] = this.message;
     if (this.buyerPoData != null) {
@@ -40,7 +41,7 @@ class BuyerPoData {
   List<Items>? beadingreceivingcomments;
   List<Items>? stitchingreceivingcomments;
   List<Items>? finalrepaircomments;
-  String? beaderid;
+  dynamic beaderid;
   Sticherid? sticherid;
 
   BuyerPoData(
@@ -66,7 +67,7 @@ class BuyerPoData {
     if (json['beadingreceivingcomments'] != null) {
       beadingreceivingcomments = <Items>[];
       json['beadingreceivingcomments'].forEach((v) {
-        beadingreceivingcomments!.add(Items.fromJson(v));
+        beadingreceivingcomments!.add(new Items.fromJson(v));
       });
     }
     if (json['stitchingreceivingcomments'] != null) {
@@ -81,10 +82,20 @@ class BuyerPoData {
         finalrepaircomments!.add(new Items.fromJson(v));
       });
     }
-    beaderid = json['beaderid'];
+    if (json['beaderid'].runtimeType == String) {
+      beaderid = json['beaderid'];
+    } else {
+      beaderid =
+          json['beaderid'] != null ? Beaderid.fromJson(json['beaderid']) : null;
+    }
+    // beaderid = json['beaderid'] != null
+    //     ? new Beaderid.fromJson(json['beaderid'])
+    //     : null;
     sticherid = json['sticherid'] != null
         ? new Sticherid.fromJson(json['sticherid'])
         : null;
+
+    print("BuyerPoData created from json:$json");
   }
 
   Map<String, dynamic> toJson() {
@@ -110,7 +121,16 @@ class BuyerPoData {
       data['finalrepaircomments'] =
           this.finalrepaircomments!.map((v) => v.toJson()).toList();
     }
-    data['beaderid'] = this.beaderid;
+    // if (this.beaderid != null) {
+    //   data['beaderid'] = this.beaderid!.toJson();
+    // }
+    if(beaderid!=null){
+      if(beaderid.runtimeType==String){
+        data['beaderid']=beaderid;
+      }else{
+        data['beaderid']=beaderid!.toJson();
+      }
+    }
     if (this.sticherid != null) {
       data['sticherid'] = this.sticherid!.toJson();
     }
@@ -166,6 +186,8 @@ class Styleno {
     createdAt = json['createdAt'];
     updatedAt = json['updatedAt'];
     iV = json['__v'];
+
+    print("Styleno created from json:$json");
   }
 
   Map<String, dynamic> toJson() {
@@ -229,6 +251,8 @@ class Cost {
     km = json['km'];
     grandtotal = json['grandtotal'];
     currencyvalue = json['currencyvalue'];
+
+    print("Cost created from json:$json");
   }
 
   Map<String, dynamic> toJson() {
@@ -271,6 +295,8 @@ class Items {
     qty = json['qty'];
     remark = json['remark'];
     sId = json['_id'];
+
+    print("Items created from json:$json");
   }
 
   Map<String, dynamic> toJson() {
@@ -308,6 +334,8 @@ class Colorid {
     status = json['status'];
     createdAt = json['createdAt'];
     iV = json['__v'];
+
+    print("Colorid created from json:$json");
   }
 
   Map<String, dynamic> toJson() {
@@ -317,6 +345,92 @@ class Colorid {
     data['abbreviation'] = this.abbreviation;
     data['status'] = this.status;
     data['createdAt'] = this.createdAt;
+    data['__v'] = this.iV;
+    return data;
+  }
+}
+
+class Beaderid {
+  String? sId;
+  String? name;
+  String? companyName;
+  String? gstno;
+  int? phoneno;
+  List<String>? vendorTypeId;
+  List<String>? documents;
+  int? accountNumber;
+  String? bankName;
+  String? accountHolderName;
+  String? ifscCode;
+  String? street;
+  String? country;
+  String? state;
+  String? city;
+  int? pincode;
+  String? addedAt;
+  int? iV;
+
+  Beaderid(
+      {this.sId,
+      this.name,
+      this.companyName,
+      this.gstno,
+      this.phoneno,
+      this.vendorTypeId,
+      this.documents,
+      this.accountNumber,
+      this.bankName,
+      this.accountHolderName,
+      this.ifscCode,
+      this.street,
+      this.country,
+      this.state,
+      this.city,
+      this.pincode,
+      this.addedAt,
+      this.iV});
+
+  Beaderid.fromJson(Map<String, dynamic> json) {
+    sId = json['_id'];
+    name = json['name'];
+    companyName = json['companyName'];
+    gstno = json['gstno'];
+    phoneno = json['phoneno'];
+    vendorTypeId = json['vendorTypeId'].cast<String>();
+    documents = json['documents'].cast<String>();
+    accountNumber = json['accountNumber'];
+    bankName = json['bankName'];
+    accountHolderName = json['accountHolderName'];
+    ifscCode = json['ifscCode'];
+    street = json['street'];
+    country = json['country'];
+    state = json['state'];
+    city = json['city'];
+    pincode = json['pincode'];
+    addedAt = json['addedAt'];
+    iV = json['__v'];
+    print("Beaderid created from json:$json");
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['_id'] = this.sId;
+    data['name'] = this.name;
+    data['companyName'] = this.companyName;
+    data['gstno'] = this.gstno;
+    data['phoneno'] = this.phoneno;
+    data['vendorTypeId'] = this.vendorTypeId;
+    data['documents'] = this.documents;
+    data['accountNumber'] = this.accountNumber;
+    data['bankName'] = this.bankName;
+    data['accountHolderName'] = this.accountHolderName;
+    data['ifscCode'] = this.ifscCode;
+    data['street'] = this.street;
+    data['country'] = this.country;
+    data['state'] = this.state;
+    data['city'] = this.city;
+    data['pincode'] = this.pincode;
+    data['addedAt'] = this.addedAt;
     data['__v'] = this.iV;
     return data;
   }
@@ -381,6 +495,8 @@ class Sticherid {
     pincode = json['pincode'];
     addedAt = json['addedAt'];
     iV = json['__v'];
+
+    print("Sticherid created from json:$json");
   }
 
   Map<String, dynamic> toJson() {
@@ -406,6 +522,7 @@ class Sticherid {
     return data;
   }
 }
+
 class BuyerPoid {
   String? sId;
   String? customerid;
@@ -446,6 +563,7 @@ class BuyerPoid {
     createdAt = json['createdAt'];
     updatedAt = json['updatedAt'];
     iV = json['__v'];
+    print('Items created from JSON: $json');
   }
 
   Map<String, dynamic> toJson() {
@@ -465,10 +583,12 @@ class BuyerPoid {
     return data;
   }
 }
+
 // class ScannerModel {
 //   String? status;
 //   String? message;
 //   BuyerPoData? buyerPoData;
+//   BuyerPoid? buyerPoid;
 
 //   ScannerModel({this.status, this.message, this.buyerPoData});
 
@@ -478,8 +598,9 @@ class BuyerPoid {
 //     buyerPoData = json['buyerPoData'] != null
 //         ? new BuyerPoData.fromJson(json['buyerPoData'])
 //         : null;
-//     print("ScannerModel.fromJson: status = $status, message = $message");
-//     print("ScannerModel.fromJson: buyerPoData = $buyerPoData");
+//     buyerPoid = json['buyerPoid'] != null
+//         ? new BuyerPoid.fromJson(json['buyerPoid'])
+//         : null;
 //   }
 
 //   Map<String, dynamic> toJson() {
@@ -489,7 +610,9 @@ class BuyerPoid {
 //     if (this.buyerPoData != null) {
 //       data['buyerPoData'] = this.buyerPoData!.toJson();
 //     }
-//     print("ScannerModel.toJson: data = $data");
+//     if (this.buyerPoid != null) {
+//       data['buyerPoid'] = this.buyerPoid!.toJson();
+//     }
 //     return data;
 //   }
 // }
@@ -500,11 +623,11 @@ class BuyerPoid {
 //   String? sizeno;
 //   String? currentstatus;
 //   String? sId;
-//   List<Beadingreceivingcomments>? beadingreceivingcomments;
-//   List<Stitchingreceivingcomments>? stitchingreceivingcomments;
-//   List<Finalrepaircomments>? finalrepaircomments;
+//   List<Items>? beadingreceivingcomments;
+//   List<Items>? stitchingreceivingcomments;
+//   List<Items>? finalrepaircomments;
 //   String? beaderid;
-//   String? sticherid;
+//   Sticherid? sticherid;
 
 //   BuyerPoData(
 //       {this.styleno,
@@ -527,30 +650,27 @@ class BuyerPoid {
 //     currentstatus = json['currentstatus'];
 //     sId = json['_id'];
 //     if (json['beadingreceivingcomments'] != null) {
-//       beadingreceivingcomments = <Beadingreceivingcomments>[];
+//       beadingreceivingcomments = <Items>[];
 //       json['beadingreceivingcomments'].forEach((v) {
-//         beadingreceivingcomments!.add(new Beadingreceivingcomments.fromJson(v));
+//         beadingreceivingcomments!.add(Items.fromJson(v));
 //       });
 //     }
 //     if (json['stitchingreceivingcomments'] != null) {
-//       stitchingreceivingcomments = <Stitchingreceivingcomments>[];
+//       stitchingreceivingcomments = <Items>[];
 //       json['stitchingreceivingcomments'].forEach((v) {
-//         stitchingreceivingcomments!
-//             .add(new Stitchingreceivingcomments.fromJson(v));
+//         stitchingreceivingcomments!.add(new Items.fromJson(v));
 //       });
 //     }
 //     if (json['finalrepaircomments'] != null) {
-//       finalrepaircomments = <Finalrepaircomments>[];
+//       finalrepaircomments = <Items>[];
 //       json['finalrepaircomments'].forEach((v) {
-//         finalrepaircomments!.add(new Finalrepaircomments.fromJson(v));
+//         finalrepaircomments!.add(new Items.fromJson(v));
 //       });
 //     }
 //     beaderid = json['beaderid'];
-//     sticherid = json['sticherid'];
-
-//     print(
-//         "BuyerPoData.fromJson: styleno = $styleno, colorid = $colorid, sizeno = $sizeno, currentstatus = $currentstatus, sId = $sId");
-//     print("BuyerPoData.fromJson: beaderid = $beaderid, sticherid = $sticherid");
+//     sticherid = json['sticherid'] != null
+//         ? new Sticherid.fromJson(json['sticherid'])
+//         : null;
 //   }
 
 //   Map<String, dynamic> toJson() {
@@ -577,8 +697,9 @@ class BuyerPoid {
 //           this.finalrepaircomments!.map((v) => v.toJson()).toList();
 //     }
 //     data['beaderid'] = this.beaderid;
-//     data['sticherid'] = this.sticherid;
-//     print("BuyerPoData.toJson: data = $data");
+//     if (this.sticherid != null) {
+//       data['sticherid'] = this.sticherid!.toJson();
+//     }
 //     return data;
 //   }
 // }
@@ -617,17 +738,11 @@ class BuyerPoid {
 //     description = json['description'];
 //     hscode = json['hscode'];
 //     if (json['photos'] != null) {
-//       items = <Items>[];
+//       photos = <Items>[];
 //       json['photos'].forEach((v) {
 //         photos!.add(new Items.fromJson(v));
 //       });
 //     }
-//     // if (json['photos'] != null) {
-//     //   photos = <Null>[];
-//     //   json['photos'].forEach((v) {
-//     //     photos!.add(new Null.fromJson(v));
-//     //   });
-//     // }
 //     if (json['items'] != null) {
 //       items = <Items>[];
 //       json['items'].forEach((v) {
@@ -793,74 +908,146 @@ class BuyerPoid {
 //   }
 // }
 
-// class Beadingreceivingcomments {
-//   String? beadingreceivingcomments;
-//   String? createdAt;
+// class Sticherid {
 //   String? sId;
+//   String? name;
+//   String? companyName;
+//   String? gstno;
+//   int? phoneno;
+//   List<String>? vendorTypeId;
+//   List<String>? documents;
+//   int? accountNumber;
+//   String? bankName;
+//   String? accountHolderName;
+//   String? ifscCode;
+//   String? street;
+//   String? country;
+//   String? state;
+//   String? city;
+//   int? pincode;
+//   String? addedAt;
+//   int? iV;
 
-//   Beadingreceivingcomments(
-//       {this.beadingreceivingcomments, this.createdAt, this.sId});
+//   Sticherid(
+//       {this.sId,
+//       this.name,
+//       this.companyName,
+//       this.gstno,
+//       this.phoneno,
+//       this.vendorTypeId,
+//       this.documents,
+//       this.accountNumber,
+//       this.bankName,
+//       this.accountHolderName,
+//       this.ifscCode,
+//       this.street,
+//       this.country,
+//       this.state,
+//       this.city,
+//       this.pincode,
+//       this.addedAt,
+//       this.iV});
 
-//   Beadingreceivingcomments.fromJson(Map<String, dynamic> json) {
-//     beadingreceivingcomments = json['beadingreceivingcomments'];
-//     createdAt = json['createdAt'];
+//   Sticherid.fromJson(Map<String, dynamic> json) {
 //     sId = json['_id'];
+//     name = json['name'];
+//     companyName = json['companyName'];
+//     gstno = json['gstno'];
+//     phoneno = json['phoneno'];
+//     vendorTypeId = json['vendorTypeId'].cast<String>();
+//     documents = json['documents'].cast<String>();
+//     accountNumber = json['accountNumber'];
+//     bankName = json['bankName'];
+//     accountHolderName = json['accountHolderName'];
+//     ifscCode = json['ifscCode'];
+//     street = json['street'];
+//     country = json['country'];
+//     state = json['state'];
+//     city = json['city'];
+//     pincode = json['pincode'];
+//     addedAt = json['addedAt'];
+//     iV = json['__v'];
 //   }
 
 //   Map<String, dynamic> toJson() {
 //     final Map<String, dynamic> data = new Map<String, dynamic>();
-//     data['beadingreceivingcomments'] = this.beadingreceivingcomments;
-//     data['createdAt'] = this.createdAt;
 //     data['_id'] = this.sId;
+//     data['name'] = this.name;
+//     data['companyName'] = this.companyName;
+//     data['gstno'] = this.gstno;
+//     data['phoneno'] = this.phoneno;
+//     data['vendorTypeId'] = this.vendorTypeId;
+//     data['documents'] = this.documents;
+//     data['accountNumber'] = this.accountNumber;
+//     data['bankName'] = this.bankName;
+//     data['accountHolderName'] = this.accountHolderName;
+//     data['ifscCode'] = this.ifscCode;
+//     data['street'] = this.street;
+//     data['country'] = this.country;
+//     data['state'] = this.state;
+//     data['city'] = this.city;
+//     data['pincode'] = this.pincode;
+//     data['addedAt'] = this.addedAt;
+//     data['__v'] = this.iV;
 //     return data;
 //   }
 // }
-
-// class Stitchingreceivingcomments {
-//   String? stitchingreceivingcomments;
-//   String? createdAt;
+// class BuyerPoid {
 //   String? sId;
-
-//   Stitchingreceivingcomments(
-//       {this.stitchingreceivingcomments, this.createdAt, this.sId});
-
-//   Stitchingreceivingcomments.fromJson(Map<String, dynamic> json) {
-//     stitchingreceivingcomments = json['stitchingreceivingcomments'];
-//     createdAt = json['createdAt'];
-//     sId = json['_id'];
-//   }
-
-//   Map<String, dynamic> toJson() {
-//     final Map<String, dynamic> data = new Map<String, dynamic>();
-//     data['stitchingreceivingcomments'] = this.stitchingreceivingcomments;
-//     data['createdAt'] = this.createdAt;
-//     data['_id'] = this.sId;
-//     return data;
-//   }
-// }
-
-// class Finalrepaircomments {
-//   String? finalrepaircomments;
-//   String? sId;
+//   String? customerid;
+//   String? ponumber;
+//   String? jsrponumber;
+//   bool? isdelete;
+//   String? duedate;
+//   List<Items>? styles;
 //   String? createdAt;
 //   String? updatedAt;
+//   int? iV;
 
-//   Finalrepaircomments(
-//       {this.finalrepaircomments, this.sId, this.createdAt, this.updatedAt});
+//   BuyerPoid(
+//       {this.sId,
+//       this.customerid,
+//       this.ponumber,
+//       this.jsrponumber,
+//       this.isdelete,
+//       this.duedate,
+//       this.styles,
+//       this.createdAt,
+//       this.updatedAt,
+//       this.iV});
 
-//   Finalrepaircomments.fromJson(Map<String, dynamic> json) {
-//     finalrepaircomments = json['finalrepaircomments'];
+//   BuyerPoid.fromJson(Map<String, dynamic> json) {
 //     sId = json['_id'];
+//     customerid = json['customerid'];
+//     ponumber = json['ponumber'];
+//     jsrponumber = json['jsrponumber'];
+//     isdelete = json['isdelete'];
+//     duedate = json['duedate'];
+//     if (json['styles'] != null) {
+//       styles = <Items>[];
+//       json['styles'].forEach((v) {
+//         styles!.add(new Items.fromJson(v));
+//       });
+//     }
 //     createdAt = json['createdAt'];
 //     updatedAt = json['updatedAt'];
+//     iV = json['__v'];
 //   }
 
 //   Map<String, dynamic> toJson() {
 //     final Map<String, dynamic> data = new Map<String, dynamic>();
-//     data['finalrepaircomments'] = this.finalrepaircomments;
 //     data['_id'] = this.sId;
+//     data['customerid'] = this.customerid;
+//     data['ponumber'] = this.ponumber;
+//     data['jsrponumber'] = this.jsrponumber;
+//     data['isdelete'] = this.isdelete;
+//     data['duedate'] = this.duedate;
+//     if (this.styles != null) {
+//       data['styles'] = this.styles!.map((v) => v.toJson()).toList();
+//     }
 //     data['createdAt'] = this.createdAt;
 //     data['updatedAt'] = this.updatedAt;
+//     data['__v'] = this.iV;
 //     return data;
 //   }
 // }

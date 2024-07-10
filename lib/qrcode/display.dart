@@ -47,7 +47,8 @@ class _DisplayQrPageState extends State<DisplayQrPage> {
     pdf.addPage(
       pw.Page(
         build: (pw.Context context) {
-          return pw.Column(
+          return pw.Center(
+              child: pw.Column(
             children: [
               pw.Text("Generated QR Code"),
               pw.SizedBox(height: 20),
@@ -60,7 +61,7 @@ class _DisplayQrPageState extends State<DisplayQrPage> {
               pw.SizedBox(height: 20),
               _buildDetailsTable(scanneresult),
             ],
-          );
+          ));
         },
       ),
     );
@@ -70,15 +71,29 @@ class _DisplayQrPageState extends State<DisplayQrPage> {
   }
 
   pw.Widget _buildDetailsTable(ScannerModel scanneresult) {
-    return pw.Table.fromTextArray(
-      data: <List<String>>[
-        <String>['Po', 'Size', 'Style', 'Color'],
-        <String>[
-          scanneresult.buyerPoid!.ponumber ?? "null",
-          scanneresult.buyerPoData?.sizeno ?? "null",
-          scanneresult.buyerPoData?.styleno?.styleno ?? "null",
-          scanneresult.buyerPoData?.colorid?.name ?? "null",
-        ],
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text("Po: ${scanneresult.buyerPoid!.ponumber ?? "null"}"),
+        pw.Text("Size: ${scanneresult.buyerPoData?.sizeno ?? "null"}"),
+        pw.Text(
+            "Style: ${scanneresult.buyerPoData?.styleno?.styleno ?? "null"}"),
+        pw.Text("Color: ${scanneresult.buyerPoData?.colorid?.name ?? "null"}"),
+        pw.Text(
+            "Beader: ${scanneresult.buyerPoData!.beaderid!.companyName ?? "null"}"),
+        pw.SizedBox(height: 30),
+        pw.BarcodeWidget(
+          barcode: pw.Barcode.qrCode(),
+          data: widget.qrData,
+          width: 200,
+          height: 200,
+        ),
+        pw.SizedBox(height: 20),
+        pw.Text("Po: ${scanneresult.buyerPoid!.ponumber ?? "null"}"),
+        pw.Text("Size: ${scanneresult.buyerPoData?.sizeno ?? "null"}"),
+        pw.Text(
+            "Style: ${scanneresult.buyerPoData?.styleno?.styleno ?? "null"}"),
+        pw.Text("Color: ${scanneresult.buyerPoData?.colorid?.name ?? "null"}"),
       ],
     );
   }
@@ -126,7 +141,7 @@ class _DisplayQrPageState extends State<DisplayQrPage> {
                   ),
                   ListView.builder(
                     shrinkWrap: true,
-                    itemCount: 4,
+                    itemCount: 5,
                     itemBuilder: (context, index) {
                       return Column(
                         children: [
@@ -149,7 +164,9 @@ class _DisplayQrPageState extends State<DisplayQrPage> {
                                                   ? "Size"
                                                   : index == 2
                                                       ? "Style"
-                                                      : "Color",
+                                                      : index == 3
+                                                          ? "Color"
+                                                          : "Beader",
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodyMedium,
@@ -205,9 +222,20 @@ class _DisplayQrPageState extends State<DisplayQrPage> {
                                                               ?.styleno
                                                               ?.styleno ??
                                                           "null"
-                                                      : scanneresult.buyerPoData
-                                                              ?.colorid?.name ??
-                                                          "null",
+                                                      : index == 3
+                                                          ? scanneresult
+                                                                  .buyerPoData
+                                                                  ?.colorid
+                                                                  ?.name ??
+                                                              "null"
+                                                          : scanneresult
+                                                                  .buyerPoData
+                                                                  ?.beaderid
+                                                                  ?.companyName ??
+                                                              "null",
+                                          // scanneresult.buyerPoData
+                                          //         ?.colorid?.name ??
+                                          //     "null",
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall
