@@ -41,109 +41,62 @@ class _DisplayQrPageState extends State<DisplayQrPage> {
     return null;
   }
 
-// Future<void> _generatePdfAndPrint(ScannerModel scanneresult) async {
-//     final pdf = pw.Document();
+  void _generatePdfAndPrint(ScannerModel scanneresult) async {
+    final pdf = pw.Document();
 
-//     pdf.addPage(
-//       pw.Page(
-//         build: (pw.Context context) {
-//           return pw.Column(
-//             children: [
-//               pw.Container(
-//                 width: 200,
-//                 height: 200,
-//                 child: pw.Image(
-//                   pw.MemoryImage(
-//                     (await QrPainter(
-//                       data: widget.qrData,
-//                       version: QrVersions.auto,
-//                       gapless: false,
-//                     ).toImageData(200))!
-//                         .buffer
-//                         .asUint8List(),
-//                   ),
-//                 ),
-//               ),
-//               pw.ListView.builder(
-//                 itemCount: 4,
-//                 itemBuilder: (context, index) {
-//                   return pw.Row(
-//                     children: [
-//                       pw.Expanded(
-//                         flex: 3,
-//                         child: pw.Padding(
-//                           padding: const pw.EdgeInsets.only(
-//                             left: 15,
-//                             bottom: 2,
-//                           ),
-//                           child: pw.Text(
-//                             index == 0
-//                                 ? "Po"
-//                                 : index == 1
-//                                     ? "Size"
-//                                     : index == 2
-//                                         ? "Style"
-//                                         : "Color",
-//                           ),
-//                         ),
-//                       ),
-//                       pw.Expanded(
-//                         flex: 1,
-//                         child: pw.Padding(
-//                           padding: const pw.EdgeInsets.only(
-//                             left: 1,
-//                             bottom: 2,
-//                           ),
-//                           child: pw.Text(":"),
-//                         ),
-//                       ),
-//                       pw.Expanded(
-//                         flex: 3,
-//                         child: pw.Padding(
-//                           padding: const pw.EdgeInsets.only(
-//                             left: 5,
-//                             bottom: 2,
-//                           ),
-//                           child: pw.Text(
-//                             index == 0
-//                                 ? scanneresult.buyerPoid!.ponumber ?? "null"
-//                                 : index == 1
-//                                     ? scanneresult.buyerPoData?.sizeno ?? "null"
-//                                     : index == 2
-//                                         ? scanneresult.buyerPoData?.styleno?.styleno ?? "null"
-//                                         : scanneresult.buyerPoData?.colorid?.name ?? "null",
-//                           ),
-//                         ),
-//                       ),
-//                     ],
-//                   );
-//                 },
-//               ),
-//             ],
-//           );
-//         },
-//       ),
-//     );
+    pdf.addPage(
+      pw.Page(
+        build: (pw.Context context) {
+          return pw.Column(
+            children: [
+              pw.Text("Generated QR Code"),
+              pw.SizedBox(height: 20),
+              pw.BarcodeWidget(
+                barcode: pw.Barcode.qrCode(),
+                data: widget.qrData,
+                width: 200,
+                height: 200,
+              ),
+              pw.SizedBox(height: 20),
+              _buildDetailsTable(scanneresult),
+            ],
+          );
+        },
+      ),
+    );
 
-//     await Printing.layoutPdf(
-//       onLayout: (PdfPageFormat format) async => pdf.save(),
-//     );
-//   }
+    await Printing.layoutPdf(
+        onLayout: (PdfPageFormat format) async => pdf.save());
+  }
 
+  pw.Widget _buildDetailsTable(ScannerModel scanneresult) {
+    return pw.Table.fromTextArray(
+      data: <List<String>>[
+        <String>['Po', 'Size', 'Style', 'Color'],
+        <String>[
+          scanneresult.buyerPoid!.ponumber ?? "null",
+          scanneresult.buyerPoData?.sizeno ?? "null",
+          scanneresult.buyerPoData?.styleno?.styleno ?? "null",
+          scanneresult.buyerPoData?.colorid?.name ?? "null",
+        ],
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Generated QR Code"),
-         actions: [
+        actions: [
           IconButton(
             icon: const Icon(Icons.download),
             onPressed: () async {
               if (scanneresult != null) {
                 final result = await scanneresult;
                 if (result != null) {
-                  // _generatePdfAndPrint(result);
+                  print("Download");
+                  _generatePdfAndPrint(result);
                 }
               }
             },
