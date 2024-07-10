@@ -138,29 +138,47 @@ class _OrderPageState extends State<OrderPage> {
     }
   }
 
-  void updateSticherid(String selectedVendorName) {
-    if (scanneresult != null &&
-        scanneresult!.buyerPoData != null &&
-        vendor != null) {
-      // Find the vendor data matching the selected vendor name
-      var selectedVendor = vendor!.data!.firstWhere(
-        (vendor) => vendor.companyName == selectedVendorName,
+  Future<void> updateSticherid(String selectedVendorName) async {
+  if (scanneresult != null &&
+      scanneresult!.buyerPoData != null &&
+      vendor != null) {
+    // Find the vendor data matching the selected vendor name
+    var selectedVendor = vendor!.data!.firstWhere(
+      (vendor) => vendor.sId == selectedVendorName,
+     
+    );
+
+    if (selectedVendor != null) {
+      Beaderid newBeaderid = Beaderid(sId: selectedVendor.sId);
+
+      setState(() {
+        scanneresult!.buyerPoData!.beaderid = newBeaderid;
+      });
+
+      APICalls apiCalls = APICalls(
+        path: "$updateURL/${widget.qrcodeID}",
+        body: {
+          'beaderid': newBeaderid.sId,
+        },
       );
 
-      if (selectedVendor != null) {
-        Sticherid newSticherid =
-            Sticherid(companyName: selectedVendor.companyName);
-
-        setState(() {
-          scanneresult!.buyerPoData!.sticherid = newSticherid;
-        });
-      } else {
-        print('Selected vendor not found');
+      try {
+        var response = await apiCalls.patchData();
+        if (response != null) {
+          print('API call successful: ${response.toString()}');
+        } else {
+          print('API call returned null response');
+        }
+      } catch (e) {
+        print('API call error: $e');
       }
     } else {
-      print('Scanner result, buyerPoData, or vendor data is null');
+      print('Selected vendor not found');
     }
+  } else {
+    print('Scanner result, buyerPoData, or vendor data is null');
   }
+}
 
   void updateBoxpACKING(String selectedVendorName) {
     if (scanneresult != null &&
