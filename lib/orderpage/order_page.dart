@@ -36,6 +36,8 @@ class _OrderPageState extends State<OrderPage> {
   String? selectedValue1;
   List<String> vendorNames = [];
   List<String> packingNames = [];
+  final formKey = GlobalKey<FormState>();
+  final formKey2 = GlobalKey<FormState>();
 
   @override
   initState() {
@@ -312,36 +314,35 @@ class _OrderPageState extends State<OrderPage> {
 
   pw.Widget _buildDetailsTable(ScannerModel scanneresult) {
     return pw.Padding(
-        padding: pw.EdgeInsets.only(left: 40.w,top: 3.h),
+        padding: pw.EdgeInsets.only(left: 40.w, top: 3.h),
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             pw.Text("Po: ${scanneresult.buyerPoid!.ponumber ?? "null"}",
                 style: const pw.TextStyle(fontSize: 30)),
-                 pw.SizedBox(
+            pw.SizedBox(
               height: 20,
             ),
             pw.Text("Size: ${scanneresult.buyerPoData?.sizeno ?? "null"}",
                 style: const pw.TextStyle(fontSize: 30)),
-                 pw.SizedBox(
+            pw.SizedBox(
               height: 20,
             ),
             pw.Text(
                 "Style: ${scanneresult.buyerPoData?.styleno?.styleno ?? "null"}",
                 style: const pw.TextStyle(fontSize: 30)),
-                 pw.SizedBox(
+            pw.SizedBox(
               height: 20,
             ),
             pw.Text(
                 "Color: ${scanneresult.buyerPoData?.colorid?.abbreviation ?? "null"}",
                 style: const pw.TextStyle(fontSize: 30)),
-                 pw.SizedBox(
+            pw.SizedBox(
               height: 20,
             ),
             pw.Text(
                 "Beader: ${scanneresult.buyerPoData!.beaderid!.companyName ?? "null"}",
                 style: const pw.TextStyle(fontSize: 30)),
-                
             pw.SizedBox(height: 30),
             pw.SizedBox(
               height: 20,
@@ -523,35 +524,44 @@ class _OrderPageState extends State<OrderPage> {
                         child: Column(
                           children: [
                             if (dataFetched)
-                              DropdownButtonFormField2<String>(
-                                value: selectedValue,
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    selectedValue = newValue;
-                                  });
-                                },
-                                items: vendorNames
-                                    .map<DropdownMenuItem<String>>(
-                                        (String value) {
-                                  return DropdownMenuItem<String>(
-                                    value: value,
-                                    child: Text(value),
-                                  );
-                                }).toList(),
-                                decoration: InputDecoration(
-                                  hintText: "Select Stitches",
-                                  hintStyle:
-                                      appTheme.textTheme.titleMedium!.copyWith(
-                                    color: AppColors.divider,
+                              Form(
+                                key: formKey,
+                                child: DropdownButtonFormField2<String>(
+                                  value: selectedValue,
+                                  onChanged: (String? newValue) {
+                                    setState(() {
+                                      selectedValue = newValue;
+                                    });
+                                  },
+                                  items: vendorNames
+                                      .map<DropdownMenuItem<String>>(
+                                          (String value) {
+                                    return DropdownMenuItem<String>(
+                                      value: value,
+                                      child: Text(value),
+                                    );
+                                  }).toList(),
+                                  decoration: InputDecoration(
+                                    hintText: "Select Stitches",
+                                    hintStyle: appTheme.textTheme.titleMedium!
+                                        .copyWith(
+                                      color: AppColors.divider,
+                                    ),
+                                    disabledBorder: InputBorder.none,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(5.0),
+                                    ),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 16.0,
+                                      vertical: 12.0,
+                                    ),
                                   ),
-                                  disabledBorder: InputBorder.none,
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(5.0),
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 16.0,
-                                    vertical: 12.0,
-                                  ),
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please select a stitch';
+                                    }
+                                    return null;
+                                  },
                                 ),
                               ),
                             if (!dataFetched)
@@ -561,46 +571,48 @@ class _OrderPageState extends State<OrderPage> {
                             SizedBox(height: 20.h),
                             GestureDetector(
                               onTap: () async {
-                                setState(() {
-                                  isLoading = true;
-                                });
-                                if (scanneresult != null &&
-                                    scanneresult!.buyerPoData != null) {
-                                  String? currentstatus =
-                                      scanneresult!.buyerPoData!.currentstatus;
-                                  if (currentstatus != null) {
-                                    print(
-                                        'Current status: $currentstatus'); // Print statement added
-                                    updateSticherid(selectedValue!);
-                                    var response =
-                                        await updateDetail(currentstatus);
-                                    if (response != null) {
-                                      setState(() {
-                                        isLoading = false; // Hide loader
-                                      });
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                            builder: (context) =>
-                                                const QrCode()),
-                                      );
+                                if (formKey.currentState?.validate() ?? false) {
+                                  setState(() {
+                                    isLoading = true;
+                                  });
+                                  if (scanneresult != null &&
+                                      scanneresult!.buyerPoData != null) {
+                                    String? currentstatus = scanneresult!
+                                        .buyerPoData!.currentstatus;
+                                    if (currentstatus != null) {
+                                      print(
+                                          'Current status: $currentstatus'); // Print statement added
+                                      updateSticherid(selectedValue!);
+                                      var response =
+                                          await updateDetail(currentstatus);
+                                      if (response != null) {
+                                        setState(() {
+                                          isLoading = false; // Hide loader
+                                        });
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (context) =>
+                                                  const QrCode()),
+                                        );
+                                      } else {
+                                        setState(() {
+                                          isLoading = false; // Hide loader
+                                        });
+                                        print('Update failed');
+                                      }
                                     } else {
                                       setState(() {
                                         isLoading = false; // Hide loader
                                       });
-                                      print('Update failed');
+                                      print('Current status is null');
                                     }
                                   } else {
                                     setState(() {
                                       isLoading = false; // Hide loader
                                     });
-                                    print('Current status is null');
+                                    print('Cart process or buyer data is null');
                                   }
-                                } else {
-                                  setState(() {
-                                    isLoading = false; // Hide loader
-                                  });
-                                  print('Cart process or buyer data is null');
                                 }
                               },
                               child: Container(
@@ -614,7 +626,7 @@ class _OrderPageState extends State<OrderPage> {
                                   ),
                                 ),
                               ),
-                            )
+                            ),
                           ],
                         ),
                       ),
@@ -654,20 +666,6 @@ class _OrderPageState extends State<OrderPage> {
                                           _generatePdfAndPrint(result);
                                         }
                                       }
-                                      // if (widget.result != null) {
-                                      //   Navigator.push(
-                                      //     context,
-                                      //     MaterialPageRoute(
-                                      //       builder: (context) => DisplayQrPage(
-                                      //         qrData: widget.result!.code!,
-                                      //         qrcodeID: widget.result!.code!
-                                      //             .split('/')
-                                      //             .last,
-                                      //       ),
-                                      //     ),
-                                      //   );
-
-                                      // }
                                     },
                                     child: Text(
                                       "Print Label",
@@ -818,41 +816,51 @@ class _OrderPageState extends State<OrderPage> {
                         padding: EdgeInsets.symmetric(horizontal: 10.w),
                         child: Column(
                           children: [
-                            DropdownButtonFormField2<String>(
-                              value: selectedValue1,
-                              onChanged: (String? newValue) {
-                                setState(() {
-                                  selectedValue1 = newValue;
-                                  //  updateSticherid(newValue!);
-                                });
-                              },
-                              items: packingNames.map<DropdownMenuItem<String>>(
-                                  (String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: Text(value),
-                                );
-                              }).toList(),
-                              decoration: InputDecoration(
-                                hintText: "Box List",
-                                hintStyle:
-                                    appTheme.textTheme.titleMedium!.copyWith(
-                                  color: AppColors.divider,
+                            Form(
+                              key: formKey2,
+                              child: DropdownButtonFormField2<String>(
+                                value: selectedValue1,
+                                onChanged: (String? newValue) {
+                                  setState(() {
+                                    selectedValue1 = newValue;
+                                  
+                                  });
+                                },
+                                items: packingNames.map<DropdownMenuItem<String>>(
+                                    (String value) {
+                                  return DropdownMenuItem<String>(
+                                    value: value,
+                                    child: Text(value),
+                                  );
+                                }).toList(),
+                                decoration: InputDecoration(
+                                  hintText: "Box List",
+                                  hintStyle:
+                                      appTheme.textTheme.titleMedium!.copyWith(
+                                    color: AppColors.divider,
+                                  ),
+                                  disabledBorder: InputBorder.none,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(5.0),
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16.0,
+                                    vertical: 12.0,
+                                  ),
                                 ),
-                                disabledBorder: InputBorder.none,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(5.0),
-                                ),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16.0,
-                                  vertical: 12.0,
-                                ),
+                                validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please select a box';
+                                    }
+                                    return null;
+                                  },
                               ),
                             ),
                             SizedBox(height: 20.h),
                             GestureDetector(
                               onTap: () async {
-                                setState(() {
+                                  if (formKey2.currentState?.validate() ?? false){
+   setState(() {
                                   isLoading = true; // Show loader
                                 });
                                 if (scanneresult != null &&
@@ -893,6 +901,8 @@ class _OrderPageState extends State<OrderPage> {
                                   });
                                   print('Cart process or buyer data is null');
                                 }
+                                  }
+                             
                               },
                               child: Container(
                                 height: 7.h,
