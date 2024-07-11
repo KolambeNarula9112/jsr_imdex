@@ -346,8 +346,14 @@ Future<void> updateBoxPacking(String selectedBoxPacking) async {
     }
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 20,
+        toolbarHeight: 40,
         automaticallyImplyLeading: false,
+        leading: IconButton(
+    icon: const Icon(Icons.arrow_back),
+    onPressed: () {
+      Navigator.of(context).pop();
+    },
+  ),
       ),
       body: Stack(
         children: [

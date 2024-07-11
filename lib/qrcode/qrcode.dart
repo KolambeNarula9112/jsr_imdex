@@ -176,10 +176,13 @@ class _QrCodeState extends State<QrCode> {
           MaterialPageRoute(
             builder: (context) => OrderPage(
               qrcodeID: result!.code!.split('/').last,
+
+              
               result: result!,
             ),
           ),
         ).then((value) {
+          controller.resumeCamera();
           pushed = false;
         });
       }
