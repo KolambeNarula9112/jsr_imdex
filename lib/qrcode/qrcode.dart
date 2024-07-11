@@ -52,59 +52,88 @@ class _QrCodeState extends State<QrCode> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
-        children: <Widget>[
-          Expanded(flex: 3, child: _buildQrView(context)),
-          Expanded(
-            flex: 2,
-            child: FittedBox(
-              fit: BoxFit.contain,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: result != null
-                        ? Text(
-                            'Barcode Type: ${describeEnum(result!.format)} Data: ${result!.code}')
-                        : const Text('Scan a code'),
+      appBar: AppBar(
+        title: Row(
+          children: [
+            const Text(
+              "Scan a Code",
+            ),
+            const Spacer(),
+            GestureDetector(
+              onTap: _logout,
+              child: Container(
+                width: 20.w,
+                height: 4.h,
+                decoration: BoxDecoration(
+                  color: AppColors.field,
+                  borderRadius: const BorderRadius.all(
+                    Radius.circular(15),
                   ),
-                   GestureDetector(
-                    onTap: _logout,
-                    child: Container(
-                      width: 15.w,
-                      height: 2.h,
-                      color: Colors.blueGrey,
-                      child: Center(
-                        child: Text(
-                          "Logout",
-                          style: appTheme.textTheme.titleSmall!.copyWith(
-                            color: AppColors.divider,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ),
+                  border: Border.all(width: 2),
+                ),
+                child: Center(
+                  child: Text(
+                    "Logout",
+                    style: appTheme.textTheme.titleSmall!.copyWith(
+                      color: AppColors.divider,
+                      fontSize: 16,
                     ),
-                  )
-
-                  // ElevatedButton(
-                  //   onPressed: () {
-                  //     if (result != null) {
-                  //       Navigator.push(
-                  //         context,
-                  //         MaterialPageRoute(
-                  //           builder: (context) =>
-                  //               DisplayQrPage(qrData: result!.code!),
-                  //         ),
-                  //       );
-                  //     }
-                  //   },
-                  //   child: const Text('Show QR Code'),
-                  // )
-                ],
+                  ),
+                ),
               ),
             ),
-          )
+          ],
+        ),
+      ),
+      body: Column(
+        children: <Widget>[
+          Expanded(
+            flex: 3,
+            child: _buildQrView(context),
+          ),
+          // const Expanded(
+          //   flex: 1,
+          //   child: FittedBox(
+          //     fit: BoxFit.contain,
+          //   ),
+          // ),
+          // Expanded(
+          //   flex: 2,
+          //   child: FittedBox(
+          //     fit: BoxFit.contain,
+          //     child: Column(
+          //       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          //       children: <Widget>[
+          //         // Padding(
+          //         //   padding: const EdgeInsets.all(20),
+          //         //   child: result != null
+          //         //       ? Text(
+          //         //           'Barcode Type: ${describeEnum(result!.format)} Data: ${result!.code}')
+          //         //       : const Text('Scan a code'),
+          //         // ),
+          //         // GestureDetector(
+          //         //   onTap: _logout,
+          //         //   child:
+          //         // )
+
+          //         // ElevatedButton(
+          //         //   onPressed: () {
+          //         //     if (result != null) {
+          //         //       Navigator.push(
+          //         //         context,
+          //         //         MaterialPageRoute(
+          //         //           builder: (context) =>
+          //         //               DisplayQrPage(qrData: result!.code!),
+          //         //         ),
+          //         //       );
+          //         //     }
+          //         //   },
+          //         //   child: const Text('Show QR Code'),
+          //         // )
+          //       ],
+          //     ),
+          //   ),
+          // )
         ],
       ),
     );
@@ -145,9 +174,10 @@ class _QrCodeState extends State<QrCode> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) =>
-                OrderPage(qrcodeID: result!.code!.split('/').last, result: result!,),
-             
+            builder: (context) => OrderPage(
+              qrcodeID: result!.code!.split('/').last,
+              result: result!,
+            ),
           ),
         ).then((value) {
           pushed = false;
