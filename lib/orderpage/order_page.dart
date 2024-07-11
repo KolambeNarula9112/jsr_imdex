@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:jsr/apicalls/api_calls.dart';
@@ -7,14 +5,16 @@ import 'package:jsr/apicalls/api_url.dart';
 import 'package:jsr/constants/constants.dart';
 import 'package:jsr/model/scanner_model.dart';
 import 'package:jsr/model/vendor_model.dart';
-import 'package:jsr/qrcode/display.dart';
 import 'package:jsr/qrcode/qrcode.dart';
 import 'package:jsr/style/colors.dart';
 import 'package:jsr/style/styles.dart';
+import 'package:pdf/pdf.dart';
+import 'package:printing/printing.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import '../model/boxpacking_model.dart';
 import 'demo.dart';
+import 'package:pdf/widgets.dart' as pw;
 
 class OrderPage extends StatefulWidget {
   const OrderPage({Key? key, required this.qrcodeID, required this.result})
@@ -182,103 +182,47 @@ class _OrderPageState extends State<OrderPage> {
     }
   }
 
-  // void updateBoxpACKING(String selectedVendorName) {
-  //   if (scanneresult != null &&
-  //       scanneresult!.buyerPoData != null &&
-  //       vendor != null) {
-  //     var selectedVendor = vendor!.data!.firstWhere(
-  //       (vendor) => vendor.companyName == selectedVendorName,
-  //     );
-
-  //     if (selectedVendor != null) {
-  //       Sticherid newSticherid =
-  //           Sticherid(companyName: selectedVendor.companyName);
-
-  //       setState(() {
-  //         scanneresult!.buyerPoData!.sticherid = newSticherid;
-  //       });
-  //     } else {
-  //       print('Selected vendor not found');
-  //     }
-  //   } else {
-  //     print('Scanner result, buyerPoData, or vendor data is null');
-  //   }
-  // }
-Future<void> updateBoxPacking(String selectedBoxPacking) async {
-  if (boxpacking != null && boxpacking!.boxPackings != null) {
-    try {
-      var selectedBox = boxpacking!.boxPackings!.firstWhere(
-        (boxPacking) => boxPacking.boxname == selectedBoxPacking,
-        orElse: () => BoxPackings(), // Provide a default if not found
-      );
-
-      if (selectedBox.sId != null) {
-        String buyerPOId = widget.qrcodeID;
-
-        APICalls apiCalls = APICalls(
-          path: "$boxupdateURL", // Assuming sId is the identifier
-          body: {
-            'buyerPOId': buyerPOId,
-            'boxPackingId': selectedBox.sId,
-          },
+  Future<void> updateBoxPacking(String selectedBoxPacking) async {
+    if (boxpacking != null && boxpacking!.boxPackings != null) {
+      try {
+        var selectedBox = boxpacking!.boxPackings!.firstWhere(
+          (boxPacking) => boxPacking.boxname == selectedBoxPacking,
+          orElse: () => BoxPackings(), // Provide a default if not found
         );
 
-        var response = await apiCalls.patchData();
+        if (selectedBox.sId != null) {
+          String buyerPOId = widget.qrcodeID;
 
-        if (response != null) {
-          print('Box Packing updated successfully: ${response.toString()}');
-          // Handle success scenario, update UI or perform further actions
+          APICalls apiCalls = APICalls(
+            path: "$boxupdateURL", // Assuming sId is the identifier
+            body: {
+              'buyerPOId': buyerPOId,
+              'boxPackingId': selectedBox.sId,
+            },
+          );
+
+          var response = await apiCalls.patchData();
+
+          if (response != null) {
+            print('Box Packing updated successfully: ${response.toString()}');
+            // Handle success scenario, update UI or perform further actions
+          } else {
+            print('Failed to update Box Packing');
+            // Handle failure scenario if needed
+          }
         } else {
-          print('Failed to update Box Packing');
-          // Handle failure scenario if needed
+          print('Selected Box Packing not found');
+          // Handle scenario where selectedBox.sId is null or not found
         }
-      } else {
-        print('Selected Box Packing not found');
-        // Handle scenario where selectedBox.sId is null or not found
+      } catch (e) {
+        print('Error updating Box Packing: $e');
+        // Handle error scenario if needed
       }
-    } catch (e) {
-      print('Error updating Box Packing: $e');
-      // Handle error scenario if needed
+    } else {
+      print('Missing required data: boxpacking, boxPackings, or qrcodeID');
+      // Handle missing data scenario if needed
     }
-  } else {
-    print('Missing required data: boxpacking, boxPackings, or qrcodeID');
-    // Handle missing data scenario if needed
   }
-}
-    // if (boxpacking != null &&
-    //     boxpacking!.boxPackings != null &&
-    //     boxpacking!.boxPackings!.isNotEmpty) {
-    //   String buyerPOId = widget.qrcodeID;
-
-    //   for (var boxPacking in boxpacking!.boxPackings!) {
-    //     APICalls apiCalls = APICalls(
-    //       path: "$boxupdateURL/${widget.qrcodeID}",
-    //       body: {
-    //         'buyerPOId': buyerPOId,
-    //         'boxPackingId': boxPacking.id,
-    //       },
-    //     );
-
-    //     try {
-    //       var response = await apiCalls.patchData();
-
-    //       if (response != null) {
-    //         print('Box Packing updated successfully: ${response.toString()}');
-    //         // Handle success scenario, update UI or perform further actions
-    //       } else {
-    //         print('Failed to update Box Packing');
-    //         // Handle failure scenario if needed
-    //       }
-    //     } catch (e) {
-    //       print('Error updating Box Packing: $e');
-    //       // Handle error scenario if needed
-    //     }
-    //   }
-    // } else {
-    //   print('Missing required data: boxpacking, boxPackings, or qrcodeID');
-    //   // Handle missing data scenario if needed
-    // }
-  
 
   Future<ScannerModel?> updateDetail(String currentstatus) async {
     String updatedStatus;
@@ -337,6 +281,75 @@ Future<void> updateBoxPacking(String selectedBoxPacking) async {
     return null;
   }
 
+  void _generatePdfAndPrint(ScannerModel scanneresult) async {
+    final pdf = pw.Document();
+
+    pdf.addPage(
+      pw.Page(
+        build: (pw.Context context) {
+          return pw.Center(
+              child: pw.Column(
+            children: [
+              pw.Text("JSR IMPEX", style: const pw.TextStyle(fontSize: 30)),
+              pw.SizedBox(height: 20),
+              pw.BarcodeWidget(
+                barcode: pw.Barcode.qrCode(),
+                data: widget.result!.code!,
+                width: 200,
+                height: 200,
+              ),
+              pw.SizedBox(height: 20),
+              _buildDetailsTable(scanneresult),
+            ],
+          ));
+        },
+      ),
+    );
+
+    await Printing.layoutPdf(
+        onLayout: (PdfPageFormat format) async => pdf.save());
+  }
+
+  pw.Widget _buildDetailsTable(ScannerModel scanneresult) {
+    return pw.Padding(
+        padding: pw.EdgeInsets.only(left: 40.w,top: 3.h),
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text("Po: ${scanneresult.buyerPoid!.ponumber ?? "null"}",
+                style: const pw.TextStyle(fontSize: 30)),
+                 pw.SizedBox(
+              height: 20,
+            ),
+            pw.Text("Size: ${scanneresult.buyerPoData?.sizeno ?? "null"}",
+                style: const pw.TextStyle(fontSize: 30)),
+                 pw.SizedBox(
+              height: 20,
+            ),
+            pw.Text(
+                "Style: ${scanneresult.buyerPoData?.styleno?.styleno ?? "null"}",
+                style: const pw.TextStyle(fontSize: 30)),
+                 pw.SizedBox(
+              height: 20,
+            ),
+            pw.Text(
+                "Color: ${scanneresult.buyerPoData?.colorid?.abbreviation ?? "null"}",
+                style: const pw.TextStyle(fontSize: 30)),
+                 pw.SizedBox(
+              height: 20,
+            ),
+            pw.Text(
+                "Beader: ${scanneresult.buyerPoData!.beaderid!.companyName ?? "null"}",
+                style: const pw.TextStyle(fontSize: 30)),
+                
+            pw.SizedBox(height: 30),
+            pw.SizedBox(
+              height: 20,
+            ),
+          ],
+        ));
+  }
+
   @override
   Widget build(BuildContext context) {
     if (scanneresult?.buyerPoData?.currentstatus?.toLowerCase() ==
@@ -349,11 +362,11 @@ Future<void> updateBoxPacking(String selectedBoxPacking) async {
         toolbarHeight: 40,
         automaticallyImplyLeading: false,
         leading: IconButton(
-    icon: const Icon(Icons.arrow_back),
-    onPressed: () {
-      Navigator.of(context).pop();
-    },
-  ),
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+        ),
       ),
       body: Stack(
         children: [
@@ -633,20 +646,28 @@ Future<void> updateBoxPacking(String selectedBoxPacking) async {
                                     width: 5.w,
                                   ),
                                   GestureDetector(
-                                    onTap: () {
-                                      if (widget.result != null) {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) => DisplayQrPage(
-                                              qrData: widget.result!.code!,
-                                              qrcodeID: widget.result!.code!
-                                                  .split('/')
-                                                  .last,
-                                            ),
-                                          ),
-                                        );
+                                    onTap: () async {
+                                      if (scanneresult != null) {
+                                        final result = await scanneresult;
+                                        if (result != null) {
+                                          print("Download");
+                                          _generatePdfAndPrint(result);
+                                        }
                                       }
+                                      // if (widget.result != null) {
+                                      //   Navigator.push(
+                                      //     context,
+                                      //     MaterialPageRoute(
+                                      //       builder: (context) => DisplayQrPage(
+                                      //         qrData: widget.result!.code!,
+                                      //         qrcodeID: widget.result!.code!
+                                      //             .split('/')
+                                      //             .last,
+                                      //       ),
+                                      //     ),
+                                      //   );
+
+                                      // }
                                     },
                                     child: Text(
                                       "Print Label",
@@ -839,7 +860,7 @@ Future<void> updateBoxPacking(String selectedBoxPacking) async {
                                   String? currentstatus =
                                       scanneresult!.buyerPoData!.currentstatus;
                                   if (currentstatus != null) {
-                                      print(
+                                    print(
                                         'Current status111: $currentstatus'); // Print statement added
                                     updateBoxPacking(selectedValue1!);
                                     var response =
