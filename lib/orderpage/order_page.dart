@@ -33,6 +33,7 @@ class _OrderPageState extends State<OrderPage> {
   bool dataFetched = false;
   bool isLoading = false;
   String? selectedValue;
+  String? selectedValue1;
   List<String> vendorNames = [];
   List<String> packingNames = [];
 
@@ -139,62 +140,40 @@ class _OrderPageState extends State<OrderPage> {
   }
 
   Future<void> updateSticherid(String selectedVendorName) async {
-  if (scanneresult != null &&
-      scanneresult!.buyerPoData != null &&
-      vendor != null) {
-    // Find the vendor data matching the selected vendor name
-    var selectedVendor = vendor!.data!.firstWhere(
-      (vendor) => vendor.sId == selectedVendorName,
-     
-    );
-
-    if (selectedVendor != null) {
-      Beaderid newBeaderid = Beaderid(sId: selectedVendor.sId);
-
-      setState(() {
-        scanneresult!.buyerPoData!.beaderid = newBeaderid;
-      });
-
-      APICalls apiCalls = APICalls(
-        path: "$updateURL/${widget.qrcodeID}",
-        body: {
-          'beaderid': newBeaderid.sId,
-        },
-      );
-
-      try {
-        var response = await apiCalls.patchData();
-        if (response != null) {
-          print('API call successful: ${response.toString()}');
-        } else {
-          print('API call returned null response');
-        }
-      } catch (e) {
-        print('API call error: $e');
-      }
-    } else {
-      print('Selected vendor not found');
-    }
-  } else {
-    print('Scanner result, buyerPoData, or vendor data is null');
-  }
-}
-
-  void updateBoxpACKING(String selectedVendorName) {
     if (scanneresult != null &&
         scanneresult!.buyerPoData != null &&
         vendor != null) {
+      // Find the vendor data matching the selected vendor name
       var selectedVendor = vendor!.data!.firstWhere(
         (vendor) => vendor.companyName == selectedVendorName,
+        orElse: () => Data(),
       );
 
       if (selectedVendor != null) {
-        Sticherid newSticherid =
-            Sticherid(companyName: selectedVendor.companyName);
+        Beaderid newBeaderid = Beaderid(sId: selectedVendor.sId);
 
         setState(() {
-          scanneresult!.buyerPoData!.sticherid = newSticherid;
+          scanneresult!.buyerPoData!.beaderid = newBeaderid;
         });
+
+        APICalls apiCalls = APICalls(
+          path: "$updateURL/${widget.qrcodeID}",
+          body: {
+            'beaderid': newBeaderid.sId,
+          },
+        );
+
+        try {
+          var response = await apiCalls.patchData();
+          if (response != null) {
+            print('API call successful: ${response.toString()}');
+            print('Updated sticherid to: ${newBeaderid.sId}');
+          } else {
+            print('API call returned null response');
+          }
+        } catch (e) {
+          print('API call error: $e');
+        }
       } else {
         print('Selected vendor not found');
       }
@@ -202,6 +181,104 @@ class _OrderPageState extends State<OrderPage> {
       print('Scanner result, buyerPoData, or vendor data is null');
     }
   }
+
+  // void updateBoxpACKING(String selectedVendorName) {
+  //   if (scanneresult != null &&
+  //       scanneresult!.buyerPoData != null &&
+  //       vendor != null) {
+  //     var selectedVendor = vendor!.data!.firstWhere(
+  //       (vendor) => vendor.companyName == selectedVendorName,
+  //     );
+
+  //     if (selectedVendor != null) {
+  //       Sticherid newSticherid =
+  //           Sticherid(companyName: selectedVendor.companyName);
+
+  //       setState(() {
+  //         scanneresult!.buyerPoData!.sticherid = newSticherid;
+  //       });
+  //     } else {
+  //       print('Selected vendor not found');
+  //     }
+  //   } else {
+  //     print('Scanner result, buyerPoData, or vendor data is null');
+  //   }
+  // }
+Future<void> updateBoxPacking(String selectedBoxPacking) async {
+  if (boxpacking != null && boxpacking!.boxPackings != null) {
+    try {
+      var selectedBox = boxpacking!.boxPackings!.firstWhere(
+        (boxPacking) => boxPacking.boxname == selectedBoxPacking,
+        orElse: () => BoxPackings(), // Provide a default if not found
+      );
+
+      if (selectedBox.sId != null) {
+        String buyerPOId = widget.qrcodeID;
+
+        APICalls apiCalls = APICalls(
+          path: "$boxupdateURL", // Assuming sId is the identifier
+          body: {
+            'buyerPOId': buyerPOId,
+            'boxPackingId': selectedBox.sId,
+          },
+        );
+
+        var response = await apiCalls.patchData();
+
+        if (response != null) {
+          print('Box Packing updated successfully: ${response.toString()}');
+          // Handle success scenario, update UI or perform further actions
+        } else {
+          print('Failed to update Box Packing');
+          // Handle failure scenario if needed
+        }
+      } else {
+        print('Selected Box Packing not found');
+        // Handle scenario where selectedBox.sId is null or not found
+      }
+    } catch (e) {
+      print('Error updating Box Packing: $e');
+      // Handle error scenario if needed
+    }
+  } else {
+    print('Missing required data: boxpacking, boxPackings, or qrcodeID');
+    // Handle missing data scenario if needed
+  }
+}
+    // if (boxpacking != null &&
+    //     boxpacking!.boxPackings != null &&
+    //     boxpacking!.boxPackings!.isNotEmpty) {
+    //   String buyerPOId = widget.qrcodeID;
+
+    //   for (var boxPacking in boxpacking!.boxPackings!) {
+    //     APICalls apiCalls = APICalls(
+    //       path: "$boxupdateURL/${widget.qrcodeID}",
+    //       body: {
+    //         'buyerPOId': buyerPOId,
+    //         'boxPackingId': boxPacking.id,
+    //       },
+    //     );
+
+    //     try {
+    //       var response = await apiCalls.patchData();
+
+    //       if (response != null) {
+    //         print('Box Packing updated successfully: ${response.toString()}');
+    //         // Handle success scenario, update UI or perform further actions
+    //       } else {
+    //         print('Failed to update Box Packing');
+    //         // Handle failure scenario if needed
+    //       }
+    //     } catch (e) {
+    //       print('Error updating Box Packing: $e');
+    //       // Handle error scenario if needed
+    //     }
+    //   }
+    // } else {
+    //   print('Missing required data: boxpacking, boxPackings, or qrcodeID');
+    //   // Handle missing data scenario if needed
+    // }
+  
 
   Future<ScannerModel?> updateDetail(String currentstatus) async {
     String updatedStatus;
@@ -432,7 +509,6 @@ class _OrderPageState extends State<OrderPage> {
                                 onChanged: (String? newValue) {
                                   setState(() {
                                     selectedValue = newValue;
-                                    updateSticherid(newValue!);
                                   });
                                 },
                                 items: vendorNames
@@ -476,6 +552,7 @@ class _OrderPageState extends State<OrderPage> {
                                   if (currentstatus != null) {
                                     print(
                                         'Current status: $currentstatus'); // Print statement added
+                                    updateSticherid(selectedValue!);
                                     var response =
                                         await updateDetail(currentstatus);
                                     if (response != null) {
@@ -556,7 +633,11 @@ class _OrderPageState extends State<OrderPage> {
                                           context,
                                           MaterialPageRoute(
                                             builder: (context) => DisplayQrPage(
-                                                qrData: widget.result!.code!,qrcodeID: widget.result!.code!.split('/').last,),
+                                              qrData: widget.result!.code!,
+                                              qrcodeID: widget.result!.code!
+                                                  .split('/')
+                                                  .last,
+                                            ),
                                           ),
                                         );
                                       }
@@ -711,10 +792,10 @@ class _OrderPageState extends State<OrderPage> {
                         child: Column(
                           children: [
                             DropdownButtonFormField2<String>(
-                              value: selectedValue,
+                              value: selectedValue1,
                               onChanged: (String? newValue) {
                                 setState(() {
-                                  selectedValue = newValue;
+                                  selectedValue1 = newValue;
                                   //  updateSticherid(newValue!);
                                 });
                               },
@@ -752,6 +833,9 @@ class _OrderPageState extends State<OrderPage> {
                                   String? currentstatus =
                                       scanneresult!.buyerPoData!.currentstatus;
                                   if (currentstatus != null) {
+                                      print(
+                                        'Current status111: $currentstatus'); // Print statement added
+                                    updateBoxPacking(selectedValue1!);
                                     var response =
                                         await updateDetail(currentstatus);
                                     if (response != null) {
