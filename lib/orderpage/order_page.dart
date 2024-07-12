@@ -282,7 +282,63 @@ class _OrderPageState extends State<OrderPage> {
     debugPrint("API call failed or returned null response.");
     return null;
   }
+Future<ScannerModel?> rejectButton(String currentstatus) async {
+    String updatedStatus;
+     switch (currentstatus) {
+      case 'shipped':
+        updatedStatus = 'box packing';
+        break;
+      case 'box packing':
+        updatedStatus = 'packing';
+        break;
+      case 'packing':
+        updatedStatus = 'final repair';
+        break;
+      case 'final repair':
+        updatedStatus = 'fit check';
+        break;
+      case 'fit check':
+        updatedStatus = 'stitching received';
+        break;
+      case 'stitching received':
+        updatedStatus = 'stitching';
 
+        break;
+      case 'stitching':
+        updatedStatus = 'beading received';
+        break;
+      case 'beading received':
+        updatedStatus = 'beading';
+        break;
+      case 'beading':
+        updatedStatus = 'instore';
+        break;
+      default:
+        updatedStatus = currentstatus;
+    }
+   
+
+    final api = APICalls(
+      path: '$updateURL/${widget.qrcodeID}',
+      body: {"currentstatus": updatedStatus},
+    );
+    final response = await api.patchData();
+
+    if (response != null) {
+      debugPrint("reject response: $response");
+      final scanneresult = ScannerModel.fromJson(json: response);
+      debugPrint("Parsed cart process: $scanneresult");
+      if (scanneresult.buyerPoData!.currentstatus == updatedStatus) {
+        debugPrint("reject successful!");
+        return scanneresult;
+      }
+      debugPrint("reject failed: ${scanneresult.status}");
+      return null;
+    }
+
+    debugPrint("API call failed or returned null response.");
+    return null;
+  }
   void _generatePdfAndPrint(ScannerModel scanneresult) async {
     final pdf = pw.Document();
 
@@ -823,11 +879,11 @@ class _OrderPageState extends State<OrderPage> {
                                 onChanged: (String? newValue) {
                                   setState(() {
                                     selectedValue1 = newValue;
-                                  
                                   });
                                 },
-                                items: packingNames.map<DropdownMenuItem<String>>(
-                                    (String value) {
+                                items: packingNames
+                                    .map<DropdownMenuItem<String>>(
+                                        (String value) {
                                   return DropdownMenuItem<String>(
                                     value: value,
                                     child: Text(value),
@@ -849,60 +905,60 @@ class _OrderPageState extends State<OrderPage> {
                                   ),
                                 ),
                                 validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      return 'Please select a box';
-                                    }
-                                    return null;
-                                  },
+                                  if (value == null || value.isEmpty) {
+                                    return 'Please select a box';
+                                  }
+                                  return null;
+                                },
                               ),
                             ),
                             SizedBox(height: 20.h),
                             GestureDetector(
                               onTap: () async {
-                                  if (formKey2.currentState?.validate() ?? false){
-   setState(() {
-                                  isLoading = true; // Show loader
-                                });
-                                if (scanneresult != null &&
-                                    scanneresult!.buyerPoData != null) {
-                                  String? currentstatus =
-                                      scanneresult!.buyerPoData!.currentstatus;
-                                  if (currentstatus != null) {
-                                    print(
-                                        'Current status111: $currentstatus'); // Print statement added
-                                    updateBoxPacking(selectedValue1!);
-                                    var response =
-                                        await updateDetail(currentstatus);
-                                    if (response != null) {
-                                      setState(() {
-                                        isLoading = false; // Hide loader
-                                      });
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                            builder: (context) =>
-                                                const QrCode()),
-                                      );
+                                if (formKey2.currentState?.validate() ??
+                                    false) {
+                                  setState(() {
+                                    isLoading = true; // Show loader
+                                  });
+                                  if (scanneresult != null &&
+                                      scanneresult!.buyerPoData != null) {
+                                    String? currentstatus = scanneresult!
+                                        .buyerPoData!.currentstatus;
+                                    if (currentstatus != null) {
+                                      print(
+                                          'Current status111: $currentstatus'); // Print statement added
+                                      updateBoxPacking(selectedValue1!);
+                                      var response =
+                                          await updateDetail(currentstatus);
+                                      if (response != null) {
+                                        setState(() {
+                                          isLoading = false; // Hide loader
+                                        });
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (context) =>
+                                                  const QrCode()),
+                                        );
+                                      } else {
+                                        setState(() {
+                                          isLoading = false; // Hide loader
+                                        });
+                                        print('Update failed');
+                                      }
                                     } else {
                                       setState(() {
                                         isLoading = false; // Hide loader
                                       });
-                                      print('Update failed');
+                                      print('Current status is null');
                                     }
                                   } else {
                                     setState(() {
                                       isLoading = false; // Hide loader
                                     });
-                                    print('Current status is null');
+                                    print('Cart process or buyer data is null');
                                   }
-                                } else {
-                                  setState(() {
-                                    isLoading = false; // Hide loader
-                                  });
-                                  print('Cart process or buyer data is null');
                                 }
-                                  }
-                             
                               },
                               child: Container(
                                 height: 7.h,
@@ -1016,12 +1072,43 @@ class _OrderPageState extends State<OrderPage> {
                       ),
                       SizedBox(height: 5.h),
                       GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => const DemoPage()),
-                          );
+                       onTap: () async {
+                          setState(() {
+                            isLoading = true;
+                          });
+                          if (scanneresult != null &&
+                              scanneresult!.buyerPoData != null) {
+                            String? currentstatus =
+                                scanneresult!.buyerPoData!.currentstatus;
+                            if (currentstatus != null) {
+                              var response = await rejectButton(currentstatus);
+                              if (response != null) {
+                                setState(() {
+                                  isLoading = false; // Hide loader
+                                });
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) => const QrCode()),
+                                );
+                              } else {
+                                setState(() {
+                                  isLoading = false; // Hide loader
+                                });
+                                print('Update failed');
+                              }
+                            } else {
+                              setState(() {
+                                isLoading = false; // Hide loader
+                              });
+                              print('Current status is null');
+                            }
+                          } else {
+                            setState(() {
+                              isLoading = false; // Hide loader
+                            });
+                            print('Cart process or buyer data is null');
+                          }
                         },
                         child: Container(
                           width: 85.w,
